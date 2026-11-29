@@ -32,7 +32,7 @@ export const contact = {
 
   // Studio Address
   address: {
-    full: "Uma Studio, Munnar, Idukki, Kerala 685612, India",
+    full: "Uma Studio Munnar, Munnar, Idukki, Kerala 685612, India",
     short: "Munnar, Kerala",
     googleMapsUrl: "https://maps.app.goo.gl/CAVR3eSRJshEqNe4A",
   },
