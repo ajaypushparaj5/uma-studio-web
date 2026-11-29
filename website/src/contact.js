@@ -15,8 +15,8 @@ export const contact = {
 
   // Phone
   phone: {
-    display: "+91 98765 43210",
-    raw: "+919876543210",
+    display: "+91 8086829541",
+    raw: "+918086829541",
     get link() {
       return `tel:${this.raw}`;
     },
@@ -34,7 +34,7 @@ export const contact = {
   address: {
     full: "Uma Studio, Munnar, Idukki, Kerala 685612, India",
     short: "Munnar, Kerala",
-    googleMapsUrl: "https://maps.google.com/?cid=your-google-maps-cid",
+    googleMapsUrl: "https://maps.app.goo.gl/CAVR3eSRJshEqNe4A",
   },
 
   // Social Media Links
