@@ -1,0 +1,193 @@
+@import "tailwindcss";
+
+/* ============================================================
+   Uma Studio Munnar — Design Tokens & Base Styles
+   ============================================================ */
+
+@theme {
+  /* Dark editorial palette — deep Munnar mist & charcoal */
+  --color-dark: #0a0b0a;
+  --color-dark-surface: #121412;
+  --color-dark-card: #171a17;
+  --color-dark-border: #262b26;
+  --color-dark-hover: #212621;
+
+  /* Munnar tea-green & dawn-gold accents */
+  --color-gold: #c9a660;
+  --color-gold-light: #dab873;
+  --color-gold-dark: #9e7f40;
+  --color-green: #2d5016;
+  --color-green-light: #3f6e21;
+  --color-mist: #1a241c;
+
+  /* Text — high contrast on dark surfaces */
+  --color-text-primary: #f3f2ee;
+  --color-text-secondary: #b5b3aa;
+  --color-text-muted: #8a887f;
+
+  /* Typography */
+  --font-display: "Playfair Display", Georgia, "Times New Roman", serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+
+  /* Transitions */
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Base & Browser Surfaces */
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  color-scheme: dark;
+  scrollbar-color: var(--color-dark-border) var(--color-dark);
+  scrollbar-width: thin;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--color-dark);
+  color: var(--color-text-primary);
+  caret-color: var(--color-gold);
+}
+
+::selection {
+  background-color: var(--color-gold);
+  color: var(--color-dark);
+}
+
+/* Custom Scrollbar (WebKit) */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-dark);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-dark-border);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-gold-dark);
+}
+
+/* Focus Ring */
+:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 3px;
+}
+
+/* Typography helpers */
+h1, h2, h3, h4 {
+  text-wrap: balance;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+a {
+  text-underline-offset: 4px;
+  transition: color 200ms var(--ease-editorial), border-color 200ms var(--ease-editorial);
+}
+
+/* Primary & Secondary Action Controls */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.875rem 2rem;
+  background-color: var(--color-gold);
+  color: var(--color-dark);
+  font-weight: 600;
+  font-size: 0.8125rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: 1px solid var(--color-gold);
+  cursor: pointer;
+  transition: background-color 220ms var(--ease-editorial), transform 220ms var(--ease-editorial);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: var(--color-gold-light);
+  transform: translateY(-1px);
+}
+
+.btn-primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.875rem 2rem;
+  background-color: transparent;
+  color: var(--color-text-primary);
+  font-weight: 500;
+  font-size: 0.8125rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: 1px solid var(--color-dark-border);
+  cursor: pointer;
+  transition: border-color 220ms var(--ease-editorial), color 220ms var(--ease-editorial);
+}
+
+.btn-secondary:hover {
+  border-color: var(--color-gold);
+  color: var(--color-gold);
+}
+
+/* Form Inputs */
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  background-color: var(--color-dark-surface);
+  border: 1px solid var(--color-dark-border);
+  color: var(--color-text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  transition: border-color 180ms var(--ease-editorial), background-color 180ms var(--ease-editorial);
+}
+
+input:not([type="checkbox"]):not([type="radio"]):focus,
+select:focus,
+textarea:focus {
+  border-color: var(--color-gold);
+  background-color: var(--color-dark-card);
+  outline: none;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--color-text-muted);
+}
+
+/* Layout Helpers */
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+/* Subtle film-grain atmosphere for photography frames */
+.film-grain {
+  background-image: radial-gradient(rgba(243, 242, 238, 0.04) 1px, transparent 0);
+  background-size: 16px 16px;
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
