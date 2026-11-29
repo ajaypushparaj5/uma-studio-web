@@ -3,389 +3,445 @@ import Layout from "../layouts/Layout.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import { contact } from "../contact.js";
+import { mediaUrl } from "../lib/media";
 
 const locations = [
   {
     name: "Kolukkumalai",
     elevation: "2,170 m",
-    bestTime: "Sunrise",
-    mood: "Cloud inversions above the highest tea estate",
-    gradient: "from-[#1d3118] via-[#132013] to-[#2e2414]",
-    featured: true,
+    window: "Sunrise · 6:00 AM",
+    note: "Above the cloud line at the world's highest tea estate.",
+    image: mediaUrl("images/kolukkumalai.webp"),
+    span: "md:col-span-7 aspect-[16/10]",
   },
   {
     name: "Gap Road",
     elevation: "1,700 m",
-    bestTime: "Golden Hour",
-    mood: "Sweeping valley curves & aerial drone corridors",
-    gradient: "from-[#152419] via-[#0f1712] to-[#1e2618]",
+    window: "Golden Hour",
+    note: "Sweeping cliffside bends and open valley corridors for drone tracking.",
+    image: mediaUrl("images/gap-road.webp"),
+    span: "md:col-span-5 md:row-span-2 aspect-[3/4] md:aspect-auto md:h-full",
   },
   {
     name: "Mattupetty Dam",
     elevation: "1,700 m",
-    bestTime: "Morning Mist",
-    mood: "Still water reflections framed by pine slopes",
-    gradient: "from-[#121e22] via-[#101817] to-[#1b2919]",
+    window: "Morning Mist",
+    note: "Mirror-still reservoir edges framed by pine ridges.",
+    image: mediaUrl("images/mattupetty.webp"),
+    span: "md:col-span-7 aspect-[16/9]",
   },
   {
     name: "Echo Point",
     elevation: "1,830 m",
-    bestTime: "Morning / Dusk",
-    mood: "Lakeside banks & emerald ridge backdrops",
-    gradient: "from-[#17251c] via-[#101614] to-[#232015]",
+    window: "Morning / Dusk",
+    note: "Lakeside banks where mist lingers across emerald slopes.",
+    image: mediaUrl("images/echo-point.webp"),
+    span: "md:col-span-6 aspect-[16/10]",
   },
   {
     name: "Vattavada",
     elevation: "1,950 m",
-    bestTime: "Day Shoot",
-    mood: "Terraced valleys, eucalyptus groves & rustic paths",
-    gradient: "from-[#1c2817] via-[#121711] to-[#262017]",
+    window: "Day Shoot",
+    note: "Sheltered terraced valleys and eucalyptus trails suited to midday sun.",
+    image: mediaUrl("images/vattavada.webp"),
+    span: "md:col-span-6 aspect-[16/10]",
   },
   {
     name: "Chinnakanal",
     elevation: "1,650 m",
-    bestTime: "Morning",
-    mood: "Cascading waterfalls & open misty highlands",
-    gradient: "from-[#13201f] via-[#0e1513] to-[#1c281c]",
+    window: "Morning",
+    note: "Cascading hillside streams and quiet tea slopes away from crowds.",
+    image: mediaUrl("images/chinnakanal.webp"),
+    span: "md:col-span-5 aspect-[4/3]",
   },
   {
-    name: "Suriyanelli",
+    name: "Suryanelli",
     elevation: "1,750 m",
-    bestTime: "Sunrise / Sunset",
-    mood: "Rolling grass hills & dramatic wind-swept ridges",
-    gradient: "from-[#222616] via-[#131812] to-[#2b2214]",
+    window: "Sunrise / Sunset",
+    note: "Wind-swept tea ridges and unobstructed western horizon light.",
+    image: mediaUrl("images/suryanelli.webp"),
+    span: "md:col-span-7 aspect-[16/10]",
   },
+];
+
+const serviceScopes = [
+  { label: "Photography", value: "photography" },
+  { label: "Videography", value: "videography" },
+  { label: "Drone Shoot", value: "drone_shoot" },
+  { label: "Photo + Video", value: "photo_video" },
+  { label: "Photo + Drone", value: "photo_drone" },
+  { label: "Video + Drone", value: "video_drone" },
+  { label: "Photo + Drone + Video", value: "photo_drone_video" },
 ];
 
 const testimonials = [
   {
     quote:
-      "We booked a sunrise slot at Gap Road and Kolukkumalai. They knew the exact turnoffs before the crowds arrived, and the drone footage looked straight out of a film.",
+      "They met us at 5:45 AM before a single tour jeep reached Gap Road. The stills feel quiet and natural, and the aerial sequence caught the mist lifting right over the ridges.",
     client: "Ananya & Karthik",
-    shoot: "Couple Photography + Drone",
+    detail: "Couple · Photo + Drone",
   },
   {
     quote:
-      "Travelling with two kids isn't easy, but the 3-hour morning shoot felt completely relaxed. We got our color-graded gallery before our trip back to Kochi even ended.",
+      "Shooting with two kids can feel rushed, but the half-day Vattavada route moved at our pace. We received both the RAW archive and edited gallery before flying back from Kochi.",
     client: "Deepak Menon & Family",
-    shoot: "Family Photo + Video",
-  },
-  {
-    quote:
-      "Clear pricing, punctual at 6 AM sharp in the fog, and they delivered both the RAW files and edited selects smoothly.",
-    client: "Rhea Varghese",
-    shoot: "Individual Editorial Portrait",
+    detail: "Family · 3-Hour Half Day",
   },
 ];
 ---
 
 <Layout
-  title="Uma Studio Munnar — Photography, Videography & Drone Shoots"
-  description="Editorial photography, cinematic videography & aerial drone shoots across Munnar, Kerala. Couple, family & individual sessions starting from ₹3,500."
+  title="Uma Studio Munnar — Photography, Cinema & Aerial Drone Shoots"
+  description="Editorial photography, cinematic reels, and aerial drone films across Munnar, Kerala. Couple, family, and solo sessions starting from ₹3,500."
 >
-  <Header />
+  <Header variant="overlay" />
 
   <main>
-    <!-- Hero Section -->
-    <section class="relative min-h-[92vh] flex items-end pt-28 pb-16 md:pb-24 overflow-hidden border-b border-dark-border">
-      <!-- Atmospheric Munnar Dusk Backdrop -->
+    <!-- Hero: Full-bleed WebP Image on 100svh (fast 4G LCP) -->
+    <section class="relative min-h-[100svh] bg-forest text-mist flex items-end overflow-hidden">
+      <img
+        src={mediaUrl("images/hero.webp")}
+        alt="Munnar misty tea estates at sunrise"
+        loading="eager"
+        decoding="sync"
+        fetchpriority="high"
+        class="absolute inset-0 h-full w-full object-cover"
+      />
+
+      <!-- Natural Shola Ink Scrim -->
       <div
-        class="absolute inset-0 bg-gradient-to-br from-[#0e1911] via-[#0a0b0a] to-[#1f180e]"
-        aria-hidden="true"
-      ></div>
-      <div
-        class="absolute inset-0 film-grain opacity-70"
-        aria-hidden="true"
-      ></div>
-      <div
-        class="absolute -top-32 right-[-10%] h-[34rem] w-[34rem] rounded-full bg-gold/8 blur-3xl"
-        aria-hidden="true"
-      ></div>
-      <div
-        class="absolute bottom-0 left-[-5%] h-[28rem] w-[42rem] rounded-full bg-green/20 blur-3xl"
+        class="absolute inset-0 bg-gradient-to-t from-forest via-forest/45 to-forest/55"
         aria-hidden="true"
       ></div>
 
-      <!-- Subtle Viewfinder Crop Marks -->
-      <div class="pointer-events-none absolute inset-6 md:inset-12 border border-text-primary/10" aria-hidden="true">
-        <span class="absolute -top-px -left-px h-4 w-4 border-t-2 border-l-2 border-gold/60"></span>
-        <span class="absolute -top-px -right-px h-4 w-4 border-t-2 border-r-2 border-gold/60"></span>
-        <span class="absolute -bottom-px -left-px h-4 w-4 border-b-2 border-l-2 border-gold/60"></span>
-        <span class="absolute -bottom-px -right-px h-4 w-4 border-b-2 border-r-2 border-gold/60"></span>
-      </div>
-
-      <div class="container relative z-10 mx-auto px-6 md:px-12">
-        <div class="grid gap-12 lg:grid-cols-12 lg:items-end">
+      <div class="relative z-10 mx-auto w-full max-w-7xl px-5 sm:px-8 pt-32 pb-14 md:pb-20">
+        <div class="grid gap-10 lg:grid-cols-12 lg:items-end">
           <div class="lg:col-span-8">
-            <h1 class="font-display text-4xl sm:text-5xl md:text-6xl lg:text-[4.5rem] font-normal leading-[1.06] tracking-[-0.02em] text-text-primary">
-              Capturing Munnar in Stillness &amp; Flight
+            <h1 class="hero-lead font-display text-5xl sm:text-6xl md:text-7xl lg:text-[5.25rem] leading-[0.98] tracking-[-0.02em] text-mist">
+              Munnar in light, <em class="italic text-mist/90">mist</em>, and flight.
             </h1>
-            <p class="mt-6 max-w-xl text-base md:text-lg leading-relaxed text-text-secondary">
-              Photography, cinematic reels, and aerial drone films crafted amidst
-              tea estates, mountain mist, and golden-hour ridges. Sessions start
-              from <span class="text-text-primary font-medium tabular-nums">₹3,500</span>.
-            </p>
-            <div class="mt-10 flex flex-wrap items-center gap-4">
-              <a href="/enquire?src=web" class="btn-primary">
-                Plan My Shoot
-              </a>
-              <a href="#locations" class="btn-secondary">
-                Explore Locations
-              </a>
+
+            <div class="hero-support mt-6 max-w-xl">
+              <p class="text-base sm:text-lg leading-relaxed text-mist/85">
+                Couple, family, and solo sessions across Munnar&rsquo;s tea
+                estates and high ridges &mdash; photography, cinema reels, and
+                aerial drone coverage starting from{" "}
+                <span class="font-semibold text-white tabular-nums">₹3,500</span>.
+              </p>
+
+              <div class="mt-8 flex flex-wrap items-center gap-3.5">
+                <a href="/enquire?src=web" class="btn-ochre">
+                  Plan Your Shoot
+                </a>
+                <a href="#aerial" class="btn-outline-light">
+                  Watch Aerial Film
+                </a>
+              </div>
             </div>
           </div>
 
-          <!-- Editorial Shoot Metadata Strip -->
-          <div class="lg:col-span-4 border-t lg:border-t-0 lg:border-l border-dark-border/80 pt-6 lg:pt-0 lg:pl-8 space-y-4">
-            <div class="flex items-baseline justify-between border-b border-dark-border/60 pb-3">
-              <span class="text-xs uppercase tracking-[0.12em] text-text-muted">Sessions From</span>
-              <span class="font-display text-2xl text-gold tabular-nums">₹3,500</span>
+          <!-- Field Specification Strip -->
+          <div class="hero-meta lg:col-span-4 border-t lg:border-t-0 lg:border-l border-mist/20 pt-6 lg:pt-0 lg:pl-8 space-y-3.5 text-sm">
+            <div class="flex items-baseline justify-between border-b border-mist/15 pb-3">
+              <span class="text-xs uppercase tracking-[0.14em] text-mist-muted">Packages From</span>
+              <span class="font-display text-3xl text-mist tabular-nums">₹3,500</span>
             </div>
-            <div class="flex items-baseline justify-between border-b border-dark-border/60 pb-3">
-              <span class="text-xs uppercase tracking-[0.12em] text-text-muted">Time Slots</span>
-              <span class="text-sm text-text-primary">1 Hr &middot; Half Day &middot; Full Day</span>
+            <div class="flex items-baseline justify-between border-b border-mist/15 pb-3">
+              <span class="text-xs uppercase tracking-[0.14em] text-mist-muted">Slots</span>
+              <span class="text-mist">1 Hr &middot; 3 Hr Half Day &middot; Full Day</span>
             </div>
             <div class="flex items-baseline justify-between">
-              <span class="text-xs uppercase tracking-[0.12em] text-text-muted">Delivery</span>
-              <span class="text-sm text-text-primary">RAW + Color-Graded Selects</span>
+              <span class="text-xs uppercase tracking-[0.14em] text-mist-muted">Archive</span>
+              <span class="text-mist">RAW Files + Graded Selects</span>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Services & Formats (Asymmetric Editorial List, Not Uniform Icon Cards) -->
-    <section id="services" class="py-24 px-6 md:px-12 border-b border-dark-border">
-      <div class="container mx-auto">
-        <div class="grid gap-12 lg:grid-cols-12">
-          <div class="lg:col-span-5">
-            <h2 class="font-display text-3xl md:text-4xl font-normal leading-tight text-text-primary">
-              Tailored for Couples, Families &amp; Solo Travellers
+    <!-- Services: Varied Editorial Photographic Plates -->
+    <section id="services" class="bg-canvas text-ink py-20 md:py-28 px-5 sm:px-8 border-b border-canvas-border">
+      <div class="mx-auto max-w-7xl">
+        <div class="grid gap-8 lg:grid-cols-12 lg:items-end mb-14">
+          <div class="lg:col-span-7">
+            <h2 class="font-display text-4xl sm:text-5xl md:text-[3.5rem] leading-[1.04] tracking-[-0.015em] text-ink">
+              Three disciplines, combined to match your route.
             </h2>
-            <p class="mt-5 text-base leading-relaxed text-text-secondary max-w-md">
-              Choose a standalone session or combine ground photography,
-              motion storytelling, and sweeping aerial perspectives in a single
-              booking.
-            </p>
-            <div class="mt-8 p-6 bg-dark-surface border border-dark-border">
-              <h3 class="text-xs font-semibold uppercase tracking-[0.14em] text-gold mb-3">
-                Included With Every Session
-              </h3>
-              <ul class="space-y-2.5 text-sm text-text-secondary">
-                <li class="flex items-center gap-2.5">
-                  <svg class="h-4 w-4 shrink-0 text-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
-                  Location scouting timed for mist &amp; light
-                </li>
-                <li class="flex items-center gap-2.5">
-                  <svg class="h-4 w-4 shrink-0 text-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
-                  Uncompressed RAW files + edited color-graded gallery
-                </li>
-                <li class="flex items-center gap-2.5">
-                  <svg class="h-4 w-4 shrink-0 text-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
-                  Fast digital turnaround while your trip is still fresh
-                </li>
-              </ul>
-            </div>
           </div>
+          <div class="lg:col-span-5">
+            <p class="text-sm sm:text-base leading-relaxed text-ink-muted">
+              Book a single discipline or combine ground portraits, stabilized
+              4K reels, and aerial drone passes in one cohesive session. Every
+              package includes RAW originals and color-graded selects delivered
+              promptly.
+            </p>
+          </div>
+        </div>
 
-          <div class="lg:col-span-7 divide-y divide-dark-border border-y border-dark-border">
-            <article class="py-7 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-              <div>
-                <h3 class="font-display text-2xl text-text-primary">Photography</h3>
-                <p class="mt-2 text-sm leading-relaxed text-text-secondary max-w-lg">
-                  Natural, unposed portraits and editorial compositions across
-                  tea slopes, lakeside mornings, and misty forest trails.
-                </p>
+        <!-- Asymmetric 3-Plate Showcase -->
+        <div class="grid gap-8 md:grid-cols-12 md:items-start">
+          <article class="md:col-span-5 group">
+            <a href="/enquire?src=web&scope=photography" class="block">
+              <div class="media-zoom-wrap overflow-hidden bg-forest aspect-[4/5]" data-reveal>
+                <img
+                  src={mediaUrl("images/service-photography.webp")}
+                  alt="Couple outdoor portrait photography session"
+                  loading="lazy"
+                  class="media-zoom-img h-full w-full object-cover"
+                />
               </div>
-              <span class="text-xs uppercase tracking-[0.12em] text-gold shrink-0 pt-1">
-                Couple &middot; Family &middot; Solo
-              </span>
-            </article>
+              <div class="mt-4 flex items-baseline justify-between gap-4 border-b border-canvas-border pb-3">
+                <h3 class="font-display text-2xl sm:text-3xl text-ink">Photography</h3>
+                <span class="text-xs font-medium uppercase tracking-[0.12em] text-moss">Couple · Family · Solo</span>
+              </div>
+              <p class="mt-3 text-sm leading-relaxed text-ink-muted">
+                Unposed, natural-light portraiture along tea estate footpaths,
+                pine slopes, and lakeside mornings without artificial studio stiffness.
+              </p>
+            </a>
+          </article>
 
-            <article class="py-7 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-              <div>
-                <h3 class="font-display text-2xl text-text-primary">Videography</h3>
-                <p class="mt-2 text-sm leading-relaxed text-text-secondary max-w-lg">
-                  Stabilized cinematic reels and short films graded to preserve
-                  Munnar&rsquo;s emerald greens, monsoon fog, and warm sunrise tones.
-                </p>
+          <article class="md:col-span-3 group md:mt-12">
+            <a href="/enquire?src=web&scope=photo_video" class="block">
+              <div class="media-zoom-wrap overflow-hidden bg-forest aspect-square" data-reveal>
+                <img
+                  src={mediaUrl("images/service-videography.webp")}
+                  alt="Munnar green tea plantation landscape for cinematic videography"
+                  loading="lazy"
+                  class="media-zoom-img h-full w-full object-cover"
+                />
               </div>
-              <span class="text-xs uppercase tracking-[0.12em] text-gold shrink-0 pt-1">
-                4K Reels &amp; Highlights
-              </span>
-            </article>
+              <div class="mt-4 border-b border-canvas-border pb-3">
+                <h3 class="font-display text-2xl sm:text-3xl text-ink">Videography</h3>
+              </div>
+              <p class="mt-3 text-sm leading-relaxed text-ink-muted">
+                Gimbal-stabilized 4K reels and short highlight films graded to
+                preserve true rainforest greens and dawn mist.
+              </p>
+            </a>
+          </article>
 
-            <article class="py-7 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-              <div>
-                <h3 class="font-display text-2xl text-text-primary">Drone Shoots</h3>
-                <p class="mt-2 text-sm leading-relaxed text-text-secondary max-w-lg">
-                  High-altitude ridge reveals, winding Gap Road flyovers, and
-                  wide valley orbits that show the full scale of the Western Ghats.
-                </p>
+          <article class="md:col-span-4 group md:mt-6">
+            <a href="/enquire?src=web&scope=drone_shoot" class="block">
+              <div class="media-zoom-wrap overflow-hidden bg-forest aspect-[4/3]" data-reveal>
+                <img
+                  src={mediaUrl("images/service-drone.webp")}
+                  alt="Camera drone in flight capturing aerial views"
+                  loading="lazy"
+                  class="media-zoom-img h-full w-full object-cover"
+                />
               </div>
-              <span class="text-xs uppercase tracking-[0.12em] text-gold shrink-0 pt-1">
-                Aerial 4K &amp; Stills
-              </span>
-            </article>
+              <div class="mt-4 flex items-baseline justify-between gap-4 border-b border-canvas-border pb-3">
+                <h3 class="font-display text-2xl sm:text-3xl text-ink">Drone Shoots</h3>
+                <span class="text-xs font-medium uppercase tracking-[0.12em] text-ochre">4K Aerial</span>
+              </div>
+              <p class="mt-3 text-sm leading-relaxed text-ink-muted">
+                Sweeping ridge reveals and valley orbits that put your frame in
+                scale against Munnar&rsquo;s Western Ghats terrain.
+              </p>
+            </a>
+          </article>
+        </div>
 
-            <article class="py-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-dark-surface/60 px-5 -mx-5">
-              <div>
-                <h3 class="font-display text-xl text-text-primary">
-                  Custom Combinations
-                </h3>
-                <p class="mt-1 text-sm text-text-secondary">
-                  Photo + Video &middot; Photo + Drone &middot; Video + Drone &middot; Full Photo + Video + Drone
-                </p>
-              </div>
-              <a href="/enquire?src=web" class="btn-secondary shrink-0 text-xs py-3 px-5">
-                Build Your Slot
+        <!-- 7 Service Scope Quick-Select Bar -->
+        <div class="mt-16 pt-8 border-t border-canvas-border flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+          <span class="text-xs font-semibold uppercase tracking-[0.14em] text-ink-muted shrink-0">
+            Select a combination to pre-fill enquiry
+          </span>
+          <div class="flex flex-wrap gap-2">
+            {serviceScopes.map((scope) => (
+              <a
+                href={`/enquire?src=web&scope=${scope.value}`}
+                class="border border-canvas-border bg-canvas-elevated px-3.5 py-2 text-xs font-medium text-ink transition-colors hover:border-moss hover:bg-moss hover:text-mist"
+              >
+                {scope.label}
               </a>
-            </article>
+            ))}
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 7 Munnar Locations -->
-    <section id="locations" class="py-24 px-6 md:px-12 bg-dark-surface border-b border-dark-border">
-      <div class="container mx-auto">
+    <!-- Aerial Cinema & Munnar Light Timing (Deep Shola Forest) -->
+    <section id="aerial" class="bg-forest text-mist py-20 md:py-28 px-5 sm:px-8 border-b border-forest-border">
+      <div class="mx-auto max-w-7xl">
+        <div class="grid gap-12 lg:grid-cols-12 lg:items-center">
+          <div class="lg:col-span-7">
+            <div class="relative overflow-hidden border border-forest-border bg-forest-surface aspect-video">
+              <video
+                id="aerial-reel-video"
+                class="h-full w-full object-cover"
+                muted
+                loop
+                playsinline
+                preload="none"
+                poster={mediaUrl("images/kolukkumalai.webp")}
+              >
+                <source src={mediaUrl("videos/mountain-flyover.webm")} type="video/webm" />
+              </video>
+
+              <div class="absolute bottom-4 left-4 right-4 flex items-center justify-between gap-4">
+                <span class="bg-forest/85 backdrop-blur-sm border border-forest-border px-3 py-1.5 text-xs text-mist tabular-nums">
+                  Aerial Preview &middot; Replaceable in public/media/videos/
+                </span>
+                <button
+                  type="button"
+                  id="reel-toggle-btn"
+                  aria-pressed="true"
+                  class="bg-forest/90 backdrop-blur-sm border border-mist/25 px-3.5 py-1.5 text-xs font-medium text-mist hover:border-ochre-light cursor-pointer"
+                >
+                  Pause Reel
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5">
+            <h2 class="font-display text-4xl sm:text-5xl leading-[1.05] text-mist">
+              Timed to Munnar&rsquo;s shifting mist and light.
+            </h2>
+            <p class="mt-4 text-sm sm:text-base leading-relaxed text-mist-muted">
+              Cloud cover in Idukki changes by the half-hour. We plan your slot
+              timing around altitude, wind speed for drone flights, and tourist
+              traffic.
+            </p>
+
+            <dl class="mt-8 divide-y divide-forest-border border-y border-forest-border text-sm">
+              <div class="py-4 flex items-baseline justify-between gap-4">
+                <dt class="font-medium text-mist">Morning Slot</dt>
+                <dd class="text-mist-muted tabular-nums">6:00 AM &ndash; 10:00 AM &middot; Crisp mist</dd>
+              </div>
+              <div class="py-4 flex items-baseline justify-between gap-4">
+                <dt class="font-medium text-mist">Day Shoot</dt>
+                <dd class="text-mist-muted tabular-nums">10:00 AM &ndash; 3:00 PM &middot; Pine &amp; forest cover</dd>
+              </div>
+              <div class="py-4 flex items-baseline justify-between gap-4">
+                <dt class="font-medium text-mist">Evening Slot</dt>
+                <dd class="text-mist-muted tabular-nums">3:00 PM &ndash; 7:00 PM &middot; Ridge backlight</dd>
+              </div>
+            </dl>
+
+            <div class="mt-8 grid grid-cols-3 gap-3 text-center">
+              <a href="/enquire?src=web&slot=1hr" class="border border-forest-border bg-forest-surface p-3.5 hover:border-ochre-light transition-colors">
+                <div class="font-display text-2xl text-mist tabular-nums">1 Hr</div>
+                <div class="text-[0.7rem] text-mist-muted mt-0.5">Single Spot</div>
+              </a>
+              <a href="/enquire?src=web&slot=3hr_halfday" class="border border-forest-border bg-forest-surface p-3.5 hover:border-ochre-light transition-colors">
+                <div class="font-display text-2xl text-mist tabular-nums">3 Hrs</div>
+                <div class="text-[0.7rem] text-mist-muted mt-0.5">Half Day</div>
+              </a>
+              <a href="/enquire?src=web&slot=fullday" class="border border-forest-border bg-forest-surface p-3.5 hover:border-ochre-light transition-colors">
+                <div class="font-display text-2xl text-mist">Full Day</div>
+                <div class="text-[0.7rem] text-mist-muted mt-0.5">Expedition</div>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Seven Munnar Locations Gallery -->
+    <section id="locations" class="bg-canvas text-ink py-20 md:py-28 px-5 sm:px-8 border-b border-canvas-border">
+      <div class="mx-auto max-w-7xl">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
           <div>
-            <h2 class="font-display text-3xl md:text-4xl font-normal text-text-primary">
-              Seven Iconic Munnar Locations
+            <h2 class="font-display text-4xl sm:text-5xl leading-[1.04] text-ink">
+              Seven locations across the hills.
             </h2>
-            <p class="mt-3 text-base text-text-secondary max-w-xl">
-              Every spot behaves differently with wind, fog, and sun angle.
-              Pick your backdrop or let us match the location to your slot timing.
+            <p class="mt-3 text-sm sm:text-base text-ink-muted max-w-xl">
+              Tap any backdrop to pre-select it on your shoot enquiry, or ask us
+              to recommend a quiet stretch based on your hotel location.
             </p>
           </div>
-          <a href="/enquire?src=web" class="text-xs uppercase tracking-[0.12em] text-gold hover:text-gold-light shrink-0">
-            Ask for location advice &rarr;
+          <a href="/enquire?src=web" class="btn-moss shrink-0">
+            Suggest a Spot for Me
           </a>
         </div>
 
-        <div class="grid gap-5 md:grid-cols-12">
+        <div class="grid gap-6 md:grid-cols-12">
           {locations.map((loc) => (
-            <div
-              class={`group relative overflow-hidden border border-dark-border bg-gradient-to-br ${loc.gradient} ${
-                loc.featured
-                  ? "md:col-span-8 min-h-[300px] md:min-h-[340px]"
-                  : "md:col-span-4 min-h-[240px]"
-              } flex flex-col justify-between p-6 transition-colors hover:border-gold/70`}
+            <a
+              href={`/enquire?src=web&location=${encodeURIComponent(loc.name)}`}
+              class={`group relative flex flex-col justify-between overflow-hidden bg-forest ${loc.span}`}
+              data-reveal
             >
-              <div class="absolute inset-0 film-grain opacity-60 pointer-events-none" aria-hidden="true"></div>
+              <div class="media-zoom-wrap absolute inset-0">
+                <img
+                  src={loc.image}
+                  alt={`${loc.name}, Munnar landscape`}
+                  loading="lazy"
+                  class="media-zoom-img h-full w-full object-cover"
+                />
+              </div>
+              <div
+                class="absolute inset-0 bg-gradient-to-t from-forest/95 via-forest/25 to-forest/40"
+                aria-hidden="true"
+              ></div>
 
-              <div class="relative z-10 flex items-center justify-between text-[0.7rem] uppercase tracking-[0.14em] text-text-muted tabular-nums">
+              <div class="relative z-10 flex items-center justify-between p-5 text-[0.7rem] uppercase tracking-[0.14em] text-mist/85 tabular-nums">
                 <span>{loc.elevation}</span>
-                <span class="text-gold">{loc.bestTime}</span>
+                <span class="bg-forest/70 backdrop-blur-xs px-2.5 py-1 border border-mist/20">{loc.window}</span>
               </div>
 
-              <div class="relative z-10 mt-16">
-                <h3 class="font-display text-2xl text-text-primary group-hover:text-gold transition-colors">
+              <div class="relative z-10 p-5 sm:p-6">
+                <h3 class="font-display text-3xl text-mist group-hover:text-ochre-light transition-colors">
                   {loc.name}
                 </h3>
-                <p class="mt-2 text-sm text-text-secondary max-w-md">
-                  {loc.mood}
+                <p class="mt-1.5 text-sm text-mist/85 max-w-md">
+                  {loc.note}
                 </p>
               </div>
-            </div>
+            </a>
           ))}
         </div>
       </div>
     </section>
 
-    <!-- Studio Craft & Timing -->
-    <section id="about" class="py-24 px-6 md:px-12 border-b border-dark-border">
-      <div class="container mx-auto">
-        <div class="grid gap-12 md:grid-cols-2 items-center">
-          <div>
-            <h2 class="font-display text-3xl md:text-4xl font-normal text-text-primary">
-              Built Around Munnar&rsquo;s Light, Not Templates
+    <!-- Client Notes & Direct Booking CTA -->
+    <section class="bg-canvas-elevated text-ink py-20 md:py-24 px-5 sm:px-8">
+      <div class="mx-auto max-w-7xl">
+        <div class="grid gap-12 lg:grid-cols-12 lg:items-start">
+          <div class="lg:col-span-7 space-y-10">
+            <h2 class="font-display text-3xl sm:text-4xl text-ink">
+              Field notes from past guests
             </h2>
-            <p class="mt-5 text-base leading-relaxed text-text-secondary">
-              Mist rolls into Munnar within minutes. Morning shoots (6:00 AM
-              onwards) catch crisp valley visibility and untouched tea roads,
-              daylight slots work best inside sheltered pine and terraced
-              valleys like Vattavada, and evening sessions capture warm ridge
-              backlighting.
-            </p>
-            <p class="mt-4 text-base leading-relaxed text-text-secondary">
-              Whether you need a focused 1-hour session, a 3-hour half-day
-              route, or a full-day multi-location expedition, we plan the route
-              before you step out of your resort.
-            </p>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-px bg-dark-border border border-dark-border">
-            <div class="bg-dark-card p-6">
-              <div class="font-display text-2xl text-gold tabular-nums">1 Hr</div>
-              <div class="mt-2 text-sm font-medium text-text-primary">Quick Session</div>
-              <p class="mt-1.5 text-xs leading-relaxed text-text-secondary">
-                Single spot, ideal for couples or solo portraits on a tight itinerary.
-              </p>
-            </div>
-            <div class="bg-dark-card p-6">
-              <div class="font-display text-2xl text-gold tabular-nums">3 Hrs</div>
-              <div class="mt-2 text-sm font-medium text-text-primary">Half Day</div>
-              <p class="mt-1.5 text-xs leading-relaxed text-text-secondary">
-                2&ndash;3 nearby spots with outfit changes and drone coverage.
-              </p>
-            </div>
-            <div class="bg-dark-card p-6">
-              <div class="font-display text-2xl text-gold">Full Day</div>
-              <div class="mt-2 text-sm font-medium text-text-primary">Expedition</div>
-              <p class="mt-1.5 text-xs leading-relaxed text-text-secondary">
-                Sunrise to sunset across Munnar&rsquo;s high ridges and valleys.
-              </p>
+            <div class="grid gap-8 sm:grid-cols-2">
+              {testimonials.map((item) => (
+                <blockquote class="border-t border-canvas-border pt-6 flex flex-col justify-between">
+                  <p class="text-sm leading-relaxed text-ink-muted">
+                    &ldquo;{item.quote}&rdquo;
+                  </p>
+                  <footer class="mt-5">
+                    <div class="text-sm font-semibold text-ink">{item.client}</div>
+                    <div class="text-xs text-ochre mt-0.5">{item.detail}</div>
+                  </footer>
+                </blockquote>
+              ))}
             </div>
           </div>
-        </div>
-      </div>
-    </section>
 
-    <!-- Client Notes / Testimonials -->
-    <section class="py-24 px-6 md:px-12 bg-dark-surface border-b border-dark-border">
-      <div class="container mx-auto">
-        <h2 class="font-display text-3xl md:text-4xl font-normal text-text-primary mb-12">
-          Words From Recent Shoots
-        </h2>
-        <div class="grid gap-8 md:grid-cols-3">
-          {testimonials.map((item) => (
-            <blockquote class="flex flex-col justify-between border-t border-dark-border pt-6">
-              <p class="text-sm leading-relaxed text-text-secondary">
-                &ldquo;{item.quote}&rdquo;
-              </p>
-              <footer class="mt-6">
-                <div class="text-sm font-medium text-text-primary">{item.client}</div>
-                <div class="text-xs text-gold mt-0.5">{item.shoot}</div>
-              </footer>
-            </blockquote>
-          ))}
-        </div>
-      </div>
-    </section>
-
-    <!-- Final CTA -->
-    <section class="py-24 px-6 md:px-12">
-      <div class="container mx-auto text-center max-w-2xl">
-        <h2 class="font-display text-3xl md:text-5xl font-normal text-text-primary">
-          Reserve Your Munnar Shoot Date
-        </h2>
-        <p class="mt-5 text-base text-text-secondary">
-          Takes less than a minute. Share your preferred slot, shoot type, and
-          service scope &mdash; we&rsquo;ll follow up directly on WhatsApp with
-          availability and a tailored quote.
-        </p>
-        <div class="mt-10 flex flex-wrap items-center justify-center gap-4">
-          <a href="/enquire?src=web" class="btn-primary">Enquire Now</a>
-          <a
-            href={contact.whatsapp.link}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="btn-secondary"
-          >
-            Message on WhatsApp
-          </a>
+          <div class="lg:col-span-5 bg-forest text-mist p-8 sm:p-10">
+            <h2 class="font-display text-3xl sm:text-4xl leading-tight text-mist">
+              Ready to lock your Munnar date?
+            </h2>
+            <p class="mt-3 text-sm leading-relaxed text-mist-muted">
+              Takes under 60 seconds. Choose your slot, timing, and coverage
+              scope &mdash; we&rsquo;ll confirm availability directly on WhatsApp.
+            </p>
+            <div class="mt-8 flex flex-wrap gap-3">
+              <a href="/enquire?src=web" class="btn-ochre">
+                Enquire Now
+              </a>
+              <a
+                href={contact.whatsapp.link}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-outline-light"
+              >
+                WhatsApp Studio
+              </a>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -393,3 +449,62 @@ const testimonials = [
 
   <Footer />
 </Layout>
+
+<script>
+  // Clip-path editorial reveal on scroll (honors prefers-reduced-motion via CSS)
+  const revealEls = document.querySelectorAll("[data-reveal]");
+  if ("IntersectionObserver" in window && revealEls.length > 0) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.setAttribute("data-reveal", "visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
+    );
+    revealEls.forEach((el) => observer.observe(el));
+  } else {
+    revealEls.forEach((el) => el.setAttribute("data-reveal", "visible"));
+  }
+
+  // Lazy-play when scrolled into view + Play / Pause control for Aerial Reel video
+  const reelVideo = document.getElementById("aerial-reel-video");
+  const reelBtn = document.getElementById("reel-toggle-btn");
+  if (reelVideo instanceof HTMLVideoElement && reelBtn) {
+    let userPaused = false;
+    if ("IntersectionObserver" in window) {
+      const vidObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting && !userPaused) {
+              reelVideo.play().catch(() => {});
+              reelBtn.textContent = "Pause Reel";
+              reelBtn.setAttribute("aria-pressed", "true");
+            } else if (!entry.isIntersecting && !reelVideo.paused) {
+              reelVideo.pause();
+            }
+          });
+        },
+        { threshold: 0.25 }
+      );
+      vidObserver.observe(reelVideo);
+    }
+
+    reelBtn.addEventListener("click", () => {
+      if (reelVideo.paused) {
+        userPaused = false;
+        reelVideo.play().catch(() => {});
+        reelBtn.textContent = "Pause Reel";
+        reelBtn.setAttribute("aria-pressed", "true");
+      } else {
+        userPaused = true;
+        reelVideo.pause();
+        reelBtn.textContent = "Play Reel";
+        reelBtn.setAttribute("aria-pressed", "false");
+      }
+    });
+  }
+</script>

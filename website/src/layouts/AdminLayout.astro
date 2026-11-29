@@ -20,34 +20,37 @@ const {
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
+    />
     <meta name="robots" content="noindex, nofollow" />
-    <meta name="theme-color" content="#0a0b0a" />
+    <meta name="theme-color" content="#111e17" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400&family=Playfair+Display:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400&family=Public+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
     <title>{title}</title>
   </head>
-  <body class="min-h-screen bg-dark text-text-primary flex flex-col">
+  <body class="min-h-screen bg-forest text-mist flex flex-col surface-dark">
     {showHeader && (
-      <header class="sticky top-0 z-40 border-b border-dark-border bg-dark-surface/95 backdrop-blur-sm">
+      <header class="sticky top-0 z-40 border-b border-forest-border bg-forest-surface/95 backdrop-blur-sm pt-[env(safe-area-inset-top)]">
         <div class="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6 py-3.5">
           <div class="flex items-center gap-3">
-            <a href={`/${portalSlug}`} class="font-display text-lg text-text-primary tracking-wide">
+            <a href={`/${portalSlug}`} class="font-display text-2xl text-mist tracking-tight">
               Uma Studio
             </a>
-            <span class="hidden sm:inline-block text-xs px-2 py-0.5 border border-gold/30 text-gold">
-              Private Console
+            <span class="hidden sm:inline-block text-[0.7rem] font-medium px-2.5 py-0.5 border border-ochre/40 text-ochre-light">
+              Studio Desk
             </span>
           </div>
 
           <div class="flex items-center gap-4">
             {userEmail && (
-              <span class="hidden md:inline text-xs text-text-muted">
+              <span class="hidden md:inline text-xs text-mist-muted">
                 {userEmail}
               </span>
             )}
@@ -55,14 +58,14 @@ const {
               href="/"
               target="_blank"
               rel="noopener noreferrer"
-              class="text-xs text-text-secondary hover:text-gold"
+              class="text-xs text-mist-muted hover:text-mist"
             >
               View Site
             </a>
             <button
               id="admin-logout-btn"
               type="button"
-              class="border border-dark-border px-3 py-1.5 text-xs font-medium text-text-secondary hover:border-gold hover:text-gold transition-colors cursor-pointer"
+              class="border border-forest-border px-3 py-1.5 text-xs font-medium text-mist-muted hover:border-ochre hover:text-ochre-light transition-colors cursor-pointer"
             >
               Sign Out
             </button>

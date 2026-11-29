@@ -12,7 +12,6 @@ if (!session.authenticated || !session.client) {
   return Astro.redirect(`/${portalSlug}/login`);
 }
 
-// Fetch initial enquiries server-side using the authenticated user's JWT (RLS enforced)
 const { data: initialEnquiries, error: fetchError } = await session.client
   .from("enquiries")
   .select("*")
@@ -22,31 +21,30 @@ const enquiriesJson = JSON.stringify(initialEnquiries ?? []);
 ---
 
 <AdminLayout
-  title="Projects & Bookings — Uma Studio Console"
+  title="Studio Bookings — Uma Studio Console"
   userEmail={session.userEmail}
   portalSlug={portalSlug}
 >
   <div class="mx-auto max-w-7xl px-4 sm:px-6 py-8">
-    <!-- Top Bar: Title, View Toggle & Actions -->
-    <div class="flex flex-col gap-5 md:flex-row md:items-end md:justify-between border-b border-dark-border pb-6">
+    <!-- Top Bar -->
+    <div class="flex flex-col gap-5 md:flex-row md:items-end md:justify-between border-b border-forest-border pb-6">
       <div>
-        <h1 class="font-display text-3xl text-text-primary">
+        <h1 class="font-display text-4xl text-tea">
           Studio Bookings
         </h1>
-        <p class="mt-1 text-sm text-text-secondary">
+        <p class="mt-1 text-sm text-mist-muted">
           Single source of truth for every enquiry, quote, and project stage.
         </p>
       </div>
 
       <div class="flex flex-wrap items-center gap-3">
-        <!-- Active vs Past Toggle -->
-        <div class="inline-flex border border-dark-border bg-dark-surface p-1" role="tablist">
+        <div class="inline-flex border border-forest-border bg-forest-surface p-1" role="tablist">
           <button
             type="button"
             id="tab-active"
             role="tab"
             aria-selected="true"
-            class="px-4 py-1.5 text-xs font-semibold uppercase tracking-wider bg-gold text-dark cursor-pointer transition-colors"
+            class="px-4 py-1.5 text-xs font-semibold uppercase tracking-wider bg-ochre text-white cursor-pointer transition-colors"
           >
             Active (<span id="count-active" class="tabular-nums">0</span>)
           </button>
@@ -55,7 +53,7 @@ const enquiriesJson = JSON.stringify(initialEnquiries ?? []);
             id="tab-past"
             role="tab"
             aria-selected="false"
-            class="px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary cursor-pointer transition-colors"
+            class="px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-mist-muted hover:text-mist cursor-pointer transition-colors"
           >
             Past (<span id="count-past" class="tabular-nums">0</span>)
           </button>
@@ -64,7 +62,7 @@ const enquiriesJson = JSON.stringify(initialEnquiries ?? []);
         <button
           type="button"
           id="refresh-btn"
-          class="border border-dark-border bg-dark-surface px-3.5 py-2 text-xs font-medium text-text-secondary hover:border-gold hover:text-gold transition-colors cursor-pointer"
+          class="border border-forest-border bg-forest-surface px-3.5 py-2 text-xs font-medium text-mist-muted hover:border-ochre-light hover:text-mist transition-colors cursor-pointer"
         >
           Refresh
         </button>
@@ -72,7 +70,7 @@ const enquiriesJson = JSON.stringify(initialEnquiries ?? []);
         <button
           type="button"
           id="export-csv-btn"
-          class="border border-dark-border bg-dark-surface px-3.5 py-2 text-xs font-medium text-text-secondary hover:border-gold hover:text-gold transition-colors cursor-pointer"
+          class="border border-forest-border bg-forest-surface px-3.5 py-2 text-xs font-medium text-mist-muted hover:border-ochre-light hover:text-mist transition-colors cursor-pointer"
         >
           Export CSV
         </button>
@@ -86,22 +84,22 @@ const enquiriesJson = JSON.stringify(initialEnquiries ?? []);
     )}
 
     <!-- Summary Bar -->
-    <div class="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-px bg-dark-border border border-dark-border">
-      <div class="bg-dark-surface px-5 py-4">
-        <div class="text-[0.7rem] uppercase tracking-[0.12em] text-text-muted">Active Enquiries</div>
-        <div id="stat-active" class="mt-1 font-display text-2xl text-text-primary tabular-nums">0</div>
+    <div class="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-px bg-forest-border border border-forest-border">
+      <div class="bg-forest-surface px-5 py-4">
+        <div class="text-[0.7rem] uppercase tracking-[0.12em] text-mist-muted">Active Enquiries</div>
+        <div id="stat-active" class="mt-1 font-display text-3xl text-mist tabular-nums">0</div>
       </div>
-      <div class="bg-dark-surface px-5 py-4">
-        <div class="text-[0.7rem] uppercase tracking-[0.12em] text-text-muted">Needs Reply (New)</div>
-        <div id="stat-new" class="mt-1 font-display text-2xl text-gold tabular-nums">0</div>
+      <div class="bg-forest-surface px-5 py-4">
+        <div class="text-[0.7rem] uppercase tracking-[0.12em] text-mist-muted">Needs Reply (New)</div>
+        <div id="stat-new" class="mt-1 font-display text-3xl text-ochre-light tabular-nums">0</div>
       </div>
-      <div class="bg-dark-surface px-5 py-4">
-        <div class="text-[0.7rem] uppercase tracking-[0.12em] text-text-muted">Booked / In Progress</div>
-        <div id="stat-booked" class="mt-1 font-display text-2xl text-emerald-400 tabular-nums">0</div>
+      <div class="bg-forest-surface px-5 py-4">
+        <div class="text-[0.7rem] uppercase tracking-[0.12em] text-mist-muted">Booked / In Progress</div>
+        <div id="stat-booked" class="mt-1 font-display text-3xl text-emerald-400 tabular-nums">0</div>
       </div>
-      <div class="bg-dark-surface px-5 py-4">
-        <div class="text-[0.7rem] uppercase tracking-[0.12em] text-text-muted">Active Quoted Value</div>
-        <div id="stat-value" class="mt-1 font-display text-2xl text-text-primary tabular-nums">₹0</div>
+      <div class="bg-forest-surface px-5 py-4">
+        <div class="text-[0.7rem] uppercase tracking-[0.12em] text-mist-muted">Active Quoted Value</div>
+        <div id="stat-value" class="mt-1 font-display text-3xl text-mist tabular-nums">₹0</div>
       </div>
     </div>
 
@@ -144,15 +142,15 @@ const enquiriesJson = JSON.stringify(initialEnquiries ?? []);
     <!-- Toast Feedback -->
     <div
       id="toast-banner"
-      class="hidden fixed bottom-5 right-5 z-50 border border-gold/50 bg-dark-card px-4 py-3 text-xs font-medium text-text-primary shadow-xl"
+      class="hidden fixed bottom-5 right-5 z-50 border border-ochre/60 bg-forest-surface px-4 py-3 text-xs font-medium text-mist shadow-xl"
       role="status"
     ></div>
 
     <!-- Desktop Table View -->
-    <div class="mt-6 hidden lg:block border border-dark-border bg-dark-surface overflow-x-auto">
+    <div class="mt-6 hidden lg:block border border-forest-border bg-forest-surface overflow-x-auto">
       <table class="w-full text-left border-collapse">
         <thead>
-          <tr class="border-b border-dark-border text-[0.7rem] uppercase tracking-[0.12em] text-text-muted bg-dark-card">
+          <tr class="border-b border-forest-border text-[0.7rem] uppercase tracking-[0.12em] text-mist-muted bg-forest">
             <th class="py-3.5 px-4 font-semibold">Client</th>
             <th class="py-3.5 px-4 font-semibold">Shoot Date &amp; Slot</th>
             <th class="py-3.5 px-4 font-semibold">Type &amp; Scope</th>
@@ -161,7 +159,7 @@ const enquiriesJson = JSON.stringify(initialEnquiries ?? []);
             <th class="py-3.5 px-4 font-semibold text-right">Actions</th>
           </tr>
         </thead>
-        <tbody id="bookings-table-body" class="divide-y divide-dark-border text-sm"></tbody>
+        <tbody id="bookings-table-body" class="divide-y divide-forest-border text-sm"></tbody>
       </table>
     </div>
 
@@ -171,10 +169,10 @@ const enquiriesJson = JSON.stringify(initialEnquiries ?? []);
     <!-- Empty State -->
     <div
       id="empty-state"
-      class="hidden mt-8 border border-dark-border bg-dark-surface p-12 text-center"
+      class="hidden mt-8 border border-forest-border bg-forest-surface p-12 text-center"
     >
-      <p class="font-display text-xl text-text-primary">No bookings match this view</p>
-      <p class="mt-2 text-sm text-text-secondary">
+      <p class="font-display text-2xl text-mist">No bookings match this view</p>
+      <p class="mt-2 text-sm text-mist-muted">
         Try clearing your search or switching between Active and Past bookings.
       </p>
     </div>
@@ -188,90 +186,88 @@ const enquiriesJson = JSON.stringify(initialEnquiries ?? []);
     aria-modal="true"
     aria-labelledby="detail-client-name"
   >
-    <div class="w-full max-w-xl bg-dark-surface border-l border-dark-border h-full overflow-y-auto p-6 sm:p-8 flex flex-col justify-between">
+    <div class="w-full max-w-xl bg-forest-surface border-l border-forest-border h-[100dvh] overflow-y-auto overscroll-contain p-6 sm:p-8 flex flex-col justify-between">
       <div>
-        <!-- Header -->
-        <div class="flex items-start justify-between gap-4 border-b border-dark-border pb-5">
+        <div class="flex items-start justify-between gap-4 border-b border-forest-border pb-5">
           <div>
-            <div class="flex items-center gap-2.5 text-xs text-text-muted tabular-nums">
+            <div class="flex items-center gap-2.5 text-xs text-mist-muted tabular-nums">
               <span id="detail-id">#0</span>
               <span>&middot;</span>
               <span id="detail-source">web</span>
               <span>&middot;</span>
               <span id="detail-created"></span>
             </div>
-            <h2 id="detail-client-name" class="mt-1.5 font-display text-2xl sm:text-3xl text-text-primary">
+            <h2 id="detail-client-name" class="mt-1.5 font-display text-3xl sm:text-4xl text-mist">
               Client Name
             </h2>
-            <p id="detail-whatsapp-text" class="mt-1 text-sm text-gold tabular-nums"></p>
+            <p id="detail-whatsapp-text" class="mt-1 text-sm text-ochre-light tabular-nums"></p>
           </div>
           <button
             type="button"
             id="detail-close-btn"
-            class="border border-dark-border px-3 py-1.5 text-xs text-text-secondary hover:border-gold hover:text-gold cursor-pointer"
+            class="border border-forest-border px-3 py-1.5 text-xs text-mist-muted hover:border-ochre-light hover:text-mist cursor-pointer"
             aria-label="Close booking details"
           >
             Close
           </button>
         </div>
 
-        <!-- Client Submission Details -->
         <div class="mt-6 space-y-5">
-          <h3 class="text-xs font-semibold uppercase tracking-[0.14em] text-gold">
+          <h3 class="text-xs font-semibold uppercase tracking-[0.14em] text-ochre-light">
             Enquiry Details
           </h3>
 
-          <dl class="grid grid-cols-2 gap-4 border border-dark-border bg-dark-card p-4 text-sm">
+          <dl class="grid grid-cols-2 gap-4 border border-forest-border bg-forest p-4 text-sm">
             <div>
-              <dt class="text-xs text-text-muted">Shoot Date</dt>
-              <dd id="detail-date" class="mt-0.5 text-text-primary font-medium tabular-nums"></dd>
+              <dt class="text-xs text-mist-muted">Shoot Date</dt>
+              <dd id="detail-date" class="mt-0.5 text-mist font-medium tabular-nums"></dd>
             </div>
             <div>
-              <dt class="text-xs text-text-muted">Slot Duration</dt>
-              <dd id="detail-slot" class="mt-0.5 text-text-primary font-medium"></dd>
+              <dt class="text-xs text-mist-muted">Slot Duration</dt>
+              <dd id="detail-slot" class="mt-0.5 text-mist font-medium"></dd>
             </div>
             <div>
-              <dt class="text-xs text-text-muted">Slot Timing</dt>
-              <dd id="detail-timing" class="mt-0.5 text-text-primary font-medium"></dd>
+              <dt class="text-xs text-mist-muted">Slot Timing</dt>
+              <dd id="detail-timing" class="mt-0.5 text-mist font-medium"></dd>
             </div>
             <div>
-              <dt class="text-xs text-text-muted">Shoot Type</dt>
-              <dd id="detail-type" class="mt-0.5 text-text-primary font-medium"></dd>
+              <dt class="text-xs text-mist-muted">Shoot Type</dt>
+              <dd id="detail-type" class="mt-0.5 text-mist font-medium"></dd>
             </div>
             <div class="col-span-2">
-              <dt class="text-xs text-text-muted">Service Scope</dt>
-              <dd id="detail-scope" class="mt-0.5 text-text-primary font-medium"></dd>
+              <dt class="text-xs text-mist-muted">Service Scope</dt>
+              <dd id="detail-scope" class="mt-0.5 text-mist font-medium"></dd>
             </div>
             <div>
-              <dt class="text-xs text-text-muted">Preferred Location</dt>
-              <dd id="detail-location" class="mt-0.5 text-text-primary"></dd>
+              <dt class="text-xs text-mist-muted">Preferred Location</dt>
+              <dd id="detail-location" class="mt-0.5 text-mist"></dd>
             </div>
             <div>
-              <dt class="text-xs text-text-muted">People / Stay</dt>
-              <dd id="detail-people-stay" class="mt-0.5 text-text-primary"></dd>
+              <dt class="text-xs text-mist-muted">People / Stay</dt>
+              <dd id="detail-people-stay" class="mt-0.5 text-mist"></dd>
             </div>
           </dl>
 
-          <div class="border border-dark-border bg-dark-card p-4">
-            <div class="text-xs text-text-muted mb-1.5">Something We Should Know</div>
-            <p id="detail-notes" class="text-sm leading-relaxed text-text-secondary whitespace-pre-wrap"></p>
+          <div class="border border-forest-border bg-forest p-4">
+            <div class="text-xs text-mist-muted mb-1.5">Something We Should Know</div>
+            <p id="detail-notes" class="text-sm leading-relaxed text-mist/90 whitespace-pre-wrap"></p>
           </div>
         </div>
 
         <!-- Admin-Only Pricing, Progress & Notes -->
-        <form id="detail-edit-form" class="mt-8 space-y-5 border-t border-dark-border pt-6">
+        <form id="detail-edit-form" class="mt-8 space-y-5 border-t border-forest-border pt-6">
           <div class="flex items-center justify-between">
-            <h3 class="text-xs font-semibold uppercase tracking-[0.14em] text-gold">
+            <h3 class="text-xs font-semibold uppercase tracking-[0.14em] text-ochre-light">
               Private Pricing &amp; Progress
             </h3>
-            <span class="text-[0.6875rem] text-text-muted">
+            <span class="text-[0.6875rem] text-mist-muted">
               Only seen by you
             </span>
           </div>
 
           <div class="grid gap-4 sm:grid-cols-2">
             <div>
-              <label for="edit-quoted-price" class="block text-xs uppercase tracking-[0.08em] text-text-secondary mb-1.5">
+              <label for="edit-quoted-price" class="block text-xs uppercase tracking-[0.08em] text-mist-muted mb-1.5">
                 Quoted Price (₹)
               </label>
               <input
@@ -279,13 +275,14 @@ const enquiriesJson = JSON.stringify(initialEnquiries ?? []);
                 id="edit-quoted-price"
                 min="0"
                 step="100"
+                inputmode="decimal"
                 placeholder="e.g. 6500"
                 class="tabular-nums"
               />
             </div>
 
             <div>
-              <label for="edit-advance-paid" class="block text-xs uppercase tracking-[0.08em] text-text-secondary mb-1.5">
+              <label for="edit-advance-paid" class="block text-xs uppercase tracking-[0.08em] text-mist-muted mb-1.5">
                 Advance Paid (₹)
               </label>
               <input
@@ -293,19 +290,20 @@ const enquiriesJson = JSON.stringify(initialEnquiries ?? []);
                 id="edit-advance-paid"
                 min="0"
                 step="100"
+                inputmode="decimal"
                 placeholder="0"
                 class="tabular-nums"
               />
             </div>
           </div>
 
-          <div class="flex items-center justify-between px-4 py-2.5 bg-dark-card border border-dark-border text-xs">
-            <span class="text-text-muted">Remaining Balance</span>
-            <span id="detail-balance" class="font-semibold text-text-primary tabular-nums">₹0</span>
+          <div class="flex items-center justify-between px-4 py-2.5 bg-forest border border-forest-border text-xs">
+            <span class="text-mist-muted">Remaining Balance</span>
+            <span id="detail-balance" class="font-semibold text-mist tabular-nums">₹0</span>
           </div>
 
           <div>
-            <label for="edit-status" class="block text-xs uppercase tracking-[0.08em] text-text-secondary mb-1.5">
+            <label for="edit-status" class="block text-xs uppercase tracking-[0.08em] text-mist-muted mb-1.5">
               Project Progress
             </label>
             <select id="edit-status">
@@ -322,7 +320,7 @@ const enquiriesJson = JSON.stringify(initialEnquiries ?? []);
           </div>
 
           <div>
-            <label for="edit-admin-notes" class="block text-xs uppercase tracking-[0.08em] text-text-secondary mb-1.5">
+            <label for="edit-admin-notes" class="block text-xs uppercase tracking-[0.08em] text-mist-muted mb-1.5">
               Private Studio Notes
             </label>
             <textarea
@@ -332,32 +330,31 @@ const enquiriesJson = JSON.stringify(initialEnquiries ?? []);
             ></textarea>
           </div>
 
-          <button type="submit" id="detail-save-btn" class="btn-primary w-full">
+          <button type="submit" id="detail-save-btn" class="btn-ochre w-full">
             Save Quote &amp; Progress
           </button>
         </form>
 
-        <!-- Direct WhatsApp Conversion CTA right below Price/Edit Form -->
-        <div class="mt-4 pt-4 border-t border-dark-border">
+        <div class="mt-4 pt-4 border-t border-forest-border">
           <a
             id="detail-whatsapp-btn"
             href="#"
             target="_blank"
             rel="noopener noreferrer"
-            class="flex items-center justify-center gap-2.5 w-full py-3.5 px-5 bg-[#25D366] text-dark font-semibold text-xs uppercase tracking-[0.08em] hover:bg-[#2be070] transition-colors"
+            class="flex items-center justify-center gap-2.5 w-full py-3.5 px-5 bg-[#25D366] text-forest font-semibold text-xs uppercase tracking-[0.08em] hover:bg-[#2be070] transition-colors"
           >
             <svg viewBox="0 0 24 24" class="h-4 w-4 fill-current" aria-hidden="true">
               <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"></path>
             </svg>
             Open Client WhatsApp Chat
           </a>
-          <p class="mt-2 text-center text-[0.7rem] text-text-muted">
-            Opens WhatsApp with a pre-filled greeting (your private quoted price is not sent automatically unless you include it).
+          <p class="mt-2 text-center text-[0.7rem] text-mist-muted">
+            Opens WhatsApp with a pre-filled greeting (your private quoted price is never sent automatically).
           </p>
         </div>
       </div>
 
-      <div class="mt-8 pt-4 border-t border-dark-border text-[0.7rem] text-text-muted flex justify-between tabular-nums">
+      <div class="mt-8 pt-4 border-t border-forest-border text-[0.7rem] text-mist-muted flex justify-between tabular-nums">
         <span>Last updated: <span id="detail-updated"></span></span>
         <span>Uma Studio Console</span>
       </div>
@@ -399,15 +396,15 @@ const enquiriesJson = JSON.stringify(initialEnquiries ?? []);
   };
 
   const STATUS_META = {
-    new: { label: "New Enquiry", badge: "bg-blue-500/15 text-blue-300 border-blue-500/30" },
-    contacted: { label: "Contacted", badge: "bg-yellow-500/15 text-yellow-300 border-yellow-500/30" },
-    quote_sent: { label: "Quote Sent", badge: "bg-orange-500/15 text-orange-300 border-orange-500/30" },
-    booked: { label: "Booked", badge: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30" },
-    in_progress: { label: "In Progress", badge: "bg-purple-500/15 text-purple-300 border-purple-500/30" },
-    editing: { label: "Editing", badge: "bg-indigo-500/15 text-indigo-300 border-indigo-500/30" },
-    completed: { label: "Completed", badge: "bg-teal-500/15 text-teal-300 border-teal-500/30" },
-    delivered: { label: "Delivered", badge: "bg-green-500/15 text-green-300 border-green-500/30" },
-    cancelled: { label: "Cancelled", badge: "bg-red-500/15 text-red-300 border-red-500/30" },
+    new: { label: "New Enquiry", badge: "bg-blue-500/15 text-blue-200 border-blue-400/35" },
+    contacted: { label: "Contacted", badge: "bg-amber-500/15 text-amber-200 border-amber-400/35" },
+    quote_sent: { label: "Quote Sent", badge: "bg-orange-500/15 text-orange-200 border-orange-400/35" },
+    booked: { label: "Booked", badge: "bg-emerald-500/15 text-emerald-200 border-emerald-400/35" },
+    in_progress: { label: "In Progress", badge: "bg-purple-500/15 text-purple-200 border-purple-400/35" },
+    editing: { label: "Editing", badge: "bg-indigo-500/15 text-indigo-200 border-indigo-400/35" },
+    completed: { label: "Completed", badge: "bg-teal-500/15 text-teal-200 border-teal-400/35" },
+    delivered: { label: "Delivered", badge: "bg-green-500/15 text-green-200 border-green-400/35" },
+    cancelled: { label: "Cancelled", badge: "bg-red-500/15 text-red-200 border-red-400/35" },
   };
 
   const STATUS_OPTIONS = [
@@ -430,7 +427,7 @@ const enquiriesJson = JSON.stringify(initialEnquiries ?? []);
     enquiries = [];
   }
 
-  let currentView = "active"; // "active" | "past"
+  let currentView = "active";
   let selectedId = null;
 
   const tableBody = document.getElementById("bookings-table-body");
@@ -445,7 +442,6 @@ const enquiriesJson = JSON.stringify(initialEnquiries ?? []);
   const exportCsvBtn = document.getElementById("export-csv-btn");
   const toastEl = document.getElementById("toast-banner");
 
-  // Detail modal elements
   const backdrop = document.getElementById("detail-backdrop");
   const detailCloseBtn = document.getElementById("detail-close-btn");
   const detailEditForm = document.getElementById("detail-edit-form");
@@ -575,22 +571,22 @@ const enquiriesJson = JSON.stringify(initialEnquiries ?? []);
           const meta = STATUS_META[item.status] || STATUS_META.new;
           const waUrl = buildWhatsappUrl(item);
           return `
-            <tr class="hover:bg-dark-hover/60 transition-colors cursor-pointer" data-row-id="${item.id}">
+            <tr class="hover:bg-forest/60 transition-colors cursor-pointer" data-row-id="${item.id}">
               <td class="py-4 px-4 align-top">
-                <div class="font-medium text-text-primary">${escapeHtml(item.name)}</div>
-                <div class="text-xs text-text-muted tabular-nums mt-0.5">${escapeHtml(item.whatsapp)}</div>
+                <div class="font-medium text-mist">${escapeHtml(item.name)}</div>
+                <div class="text-xs text-mist-muted tabular-nums mt-0.5">${escapeHtml(item.whatsapp)}</div>
               </td>
               <td class="py-4 px-4 align-top">
-                <div class="text-text-primary tabular-nums">${escapeHtml(formatDate(item.shoot_date))}</div>
-                <div class="text-xs text-text-muted mt-0.5">${escapeHtml(SLOT_LABELS[item.slot_duration] || item.slot_duration)} &middot; ${escapeHtml(TIMING_LABELS[item.slot_timing] || item.slot_timing)}</div>
+                <div class="text-mist tabular-nums">${escapeHtml(formatDate(item.shoot_date))}</div>
+                <div class="text-xs text-mist-muted mt-0.5">${escapeHtml(SLOT_LABELS[item.slot_duration] || item.slot_duration)} &middot; ${escapeHtml(TIMING_LABELS[item.slot_timing] || item.slot_timing)}</div>
               </td>
               <td class="py-4 px-4 align-top">
-                <div class="text-text-primary">${escapeHtml(TYPE_LABELS[item.shoot_type] || item.shoot_type)}</div>
-                <div class="text-xs text-gold mt-0.5">${escapeHtml(SCOPE_LABELS[item.service_scope] || item.service_scope)}</div>
+                <div class="text-mist">${escapeHtml(TYPE_LABELS[item.shoot_type] || item.shoot_type)}</div>
+                <div class="text-xs text-ochre-light mt-0.5">${escapeHtml(SCOPE_LABELS[item.service_scope] || item.service_scope)}</div>
               </td>
               <td class="py-4 px-4 align-top tabular-nums">
-                <div class="font-medium text-text-primary">${escapeHtml(formatInr(item.quoted_price))}</div>
-                ${item.advance_paid > 0 ? `<div class="text-xs text-emerald-400 mt-0.5">Adv: ${escapeHtml(formatInr(item.advance_paid))}</div>` : `<div class="text-xs text-text-muted mt-0.5">Click to quote</div>`}
+                <div class="font-medium text-mist">${escapeHtml(formatInr(item.quoted_price))}</div>
+                ${item.advance_paid > 0 ? `<div class="text-xs text-emerald-400 mt-0.5">Adv: ${escapeHtml(formatInr(item.advance_paid))}</div>` : `<div class="text-xs text-mist-muted mt-0.5">Click to quote</div>`}
               </td>
               <td class="py-4 px-4 align-top" data-stop-row-click="true">
                 <select
@@ -605,7 +601,7 @@ const enquiriesJson = JSON.stringify(initialEnquiries ?? []);
                 <div class="inline-flex items-center gap-2">
                   <button
                     type="button"
-                    class="open-detail-btn border border-dark-border px-2.5 py-1.5 text-xs text-text-secondary hover:border-gold hover:text-gold cursor-pointer"
+                    class="open-detail-btn border border-forest-border px-2.5 py-1.5 text-xs text-mist-muted hover:border-ochre-light hover:text-mist cursor-pointer"
                     data-id="${item.id}"
                   >
                     Details
@@ -614,7 +610,7 @@ const enquiriesJson = JSON.stringify(initialEnquiries ?? []);
                     href="${escapeHtml(waUrl)}"
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="bg-[#25D366]/15 border border-[#25D366]/40 px-2.5 py-1.5 text-xs font-medium text-[#25D366] hover:bg-[#25D366] hover:text-dark transition-colors"
+                    class="bg-[#25D366]/15 border border-[#25D366]/40 px-2.5 py-1.5 text-xs font-medium text-[#25D366] hover:bg-[#25D366] hover:text-forest transition-colors"
                   >
                     WhatsApp
                   </a>
@@ -632,25 +628,25 @@ const enquiriesJson = JSON.stringify(initialEnquiries ?? []);
           const meta = STATUS_META[item.status] || STATUS_META.new;
           const waUrl = buildWhatsappUrl(item);
           return `
-            <article class="border border-dark-border bg-dark-surface p-4 space-y-3" data-row-id="${item.id}">
+            <article class="border border-forest-border bg-forest-surface p-4 space-y-3" data-row-id="${item.id}">
               <div class="flex items-start justify-between gap-3">
                 <div>
-                  <h3 class="font-medium text-base text-text-primary">${escapeHtml(item.name)}</h3>
-                  <div class="text-xs text-text-muted tabular-nums">${escapeHtml(item.whatsapp)}</div>
+                  <h3 class="font-medium text-base text-mist">${escapeHtml(item.name)}</h3>
+                  <div class="text-xs text-mist-muted tabular-nums">${escapeHtml(item.whatsapp)}</div>
                 </div>
                 <div class="text-right tabular-nums">
-                  <div class="text-sm font-semibold text-gold">${escapeHtml(formatInr(item.quoted_price))}</div>
-                  <div class="text-[0.6875rem] text-text-muted">${escapeHtml(formatDate(item.shoot_date))}</div>
+                  <div class="text-sm font-semibold text-ochre-light">${escapeHtml(formatInr(item.quoted_price))}</div>
+                  <div class="text-[0.6875rem] text-mist-muted">${escapeHtml(formatDate(item.shoot_date))}</div>
                 </div>
               </div>
 
-              <div class="text-xs text-text-secondary">
+              <div class="text-xs text-mist-muted">
                 ${escapeHtml(TYPE_LABELS[item.shoot_type] || item.shoot_type)} &middot;
                 ${escapeHtml(SCOPE_LABELS[item.service_scope] || item.service_scope)} &middot;
                 ${escapeHtml(SLOT_LABELS[item.slot_duration] || item.slot_duration)}
               </div>
 
-              <div class="flex items-center gap-2 pt-2 border-t border-dark-border" data-stop-row-click="true">
+              <div class="flex items-center gap-2 pt-2 border-t border-forest-border" data-stop-row-click="true">
                 <select
                   class="inline-status-select flex-1 !py-1.5 !px-2.5 !text-xs border ${meta.badge}"
                   data-id="${item.id}"
@@ -659,7 +655,7 @@ const enquiriesJson = JSON.stringify(initialEnquiries ?? []);
                 </select>
                 <button
                   type="button"
-                  class="open-detail-btn border border-dark-border px-3 py-1.5 text-xs text-text-secondary hover:border-gold hover:text-gold cursor-pointer"
+                  class="open-detail-btn border border-forest-border px-3 py-1.5 text-xs text-mist-muted hover:border-ochre-light hover:text-mist cursor-pointer"
                   data-id="${item.id}"
                 >
                   Open
@@ -668,7 +664,7 @@ const enquiriesJson = JSON.stringify(initialEnquiries ?? []);
                   href="${escapeHtml(waUrl)}"
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="bg-[#25D366] px-3 py-1.5 text-xs font-semibold text-dark"
+                  class="bg-[#25D366] px-3 py-1.5 text-xs font-semibold text-forest"
                 >
                   WA
                 </a>
@@ -754,7 +750,6 @@ const enquiriesJson = JSON.stringify(initialEnquiries ?? []);
     return updated;
   }
 
-  // Click delegation for opening booking details or stopping click inside controls
   function handleContainerClick(e) {
     const target = e.target;
     if (!(target instanceof HTMLElement)) return;
@@ -778,7 +773,6 @@ const enquiriesJson = JSON.stringify(initialEnquiries ?? []);
   tableBody?.addEventListener("click", handleContainerClick);
   mobileList?.addEventListener("click", handleContainerClick);
 
-  // Inline progress status update from the Progress column
   async function handleStatusSelectChange(e) {
     const target = e.target;
     if (!(target instanceof HTMLSelectElement)) return;
@@ -794,7 +788,6 @@ const enquiriesJson = JSON.stringify(initialEnquiries ?? []);
   tableBody?.addEventListener("change", handleStatusSelectChange);
   mobileList?.addEventListener("change", handleStatusSelectChange);
 
-  // Detail modal interactions
   editQuotedPrice?.addEventListener("input", updateBalancePreview);
   editAdvancePaid?.addEventListener("input", updateBalancePreview);
   detailCloseBtn?.addEventListener("click", closeDetail);
@@ -837,22 +830,21 @@ const enquiriesJson = JSON.stringify(initialEnquiries ?? []);
     }
   });
 
-  // Tabs
   function setView(view) {
     currentView = view;
     if (view === "active") {
-      tabActive?.classList.add("bg-gold", "text-dark");
-      tabActive?.classList.remove("text-text-secondary");
+      tabActive?.classList.add("bg-ochre", "text-white");
+      tabActive?.classList.remove("text-mist-muted");
       tabActive?.setAttribute("aria-selected", "true");
-      tabPast?.classList.remove("bg-gold", "text-dark");
-      tabPast?.classList.add("text-text-secondary");
+      tabPast?.classList.remove("bg-ochre", "text-white");
+      tabPast?.classList.add("text-mist-muted");
       tabPast?.setAttribute("aria-selected", "false");
     } else {
-      tabPast?.classList.add("bg-gold", "text-dark");
-      tabPast?.classList.remove("text-text-secondary");
+      tabPast?.classList.add("bg-ochre", "text-white");
+      tabPast?.classList.remove("text-mist-muted");
       tabPast?.setAttribute("aria-selected", "true");
-      tabActive?.classList.remove("bg-gold", "text-dark");
-      tabActive?.classList.add("text-text-secondary");
+      tabActive?.classList.remove("bg-ochre", "text-white");
+      tabActive?.classList.add("text-mist-muted");
       tabActive?.setAttribute("aria-selected", "false");
     }
     render();
