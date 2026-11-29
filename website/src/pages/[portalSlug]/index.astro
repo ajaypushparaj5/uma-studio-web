@@ -1,0 +1,942 @@
+---
+import AdminLayout from "../../layouts/AdminLayout.astro";
+import { getPortalSlug, verifyAdminSession } from "../../lib/supabaseServer";
+
+const portalSlug = getPortalSlug();
+if (Astro.params.portalSlug !== portalSlug) {
+  return new Response("Not Found", { status: 404 });
+}
+
+const session = await verifyAdminSession(Astro.cookies);
+if (!session.authenticated || !session.client) {
+  return Astro.redirect(`/${portalSlug}/login`);
+}
+
+// Fetch initial enquiries server-side using the authenticated user's JWT (RLS enforced)
+const { data: initialEnquiries, error: fetchError } = await session.client
+  .from("enquiries")
+  .select("*")
+  .order("created_at", { ascending: false });
+
+const enquiriesJson = JSON.stringify(initialEnquiries ?? []);
+---
+
+<AdminLayout
+  title="Projects & Bookings — Uma Studio Console"
+  userEmail={session.userEmail}
+  portalSlug={portalSlug}
+>
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 py-8">
+    <!-- Top Bar: Title, View Toggle & Actions -->
+    <div class="flex flex-col gap-5 md:flex-row md:items-end md:justify-between border-b border-dark-border pb-6">
+      <div>
+        <h1 class="font-display text-3xl text-text-primary">
+          Studio Bookings
+        </h1>
+        <p class="mt-1 text-sm text-text-secondary">
+          Single source of truth for every enquiry, quote, and project stage.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <!-- Active vs Past Toggle -->
+        <div class="inline-flex border border-dark-border bg-dark-surface p-1" role="tablist">
+          <button
+            type="button"
+            id="tab-active"
+            role="tab"
+            aria-selected="true"
+            class="px-4 py-1.5 text-xs font-semibold uppercase tracking-wider bg-gold text-dark cursor-pointer transition-colors"
+          >
+            Active (<span id="count-active" class="tabular-nums">0</span>)
+          </button>
+          <button
+            type="button"
+            id="tab-past"
+            role="tab"
+            aria-selected="false"
+            class="px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary cursor-pointer transition-colors"
+          >
+            Past (<span id="count-past" class="tabular-nums">0</span>)
+          </button>
+        </div>
+
+        <button
+          type="button"
+          id="refresh-btn"
+          class="border border-dark-border bg-dark-surface px-3.5 py-2 text-xs font-medium text-text-secondary hover:border-gold hover:text-gold transition-colors cursor-pointer"
+        >
+          Refresh
+        </button>
+
+        <button
+          type="button"
+          id="export-csv-btn"
+          class="border border-dark-border bg-dark-surface px-3.5 py-2 text-xs font-medium text-text-secondary hover:border-gold hover:text-gold transition-colors cursor-pointer"
+        >
+          Export CSV
+        </button>
+      </div>
+    </div>
+
+    {fetchError && (
+      <div class="mt-6 border border-red-500/40 bg-red-950/30 p-4 text-sm text-red-200">
+        Error loading bookings: {fetchError.message}
+      </div>
+    )}
+
+    <!-- Summary Bar -->
+    <div class="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-px bg-dark-border border border-dark-border">
+      <div class="bg-dark-surface px-5 py-4">
+        <div class="text-[0.7rem] uppercase tracking-[0.12em] text-text-muted">Active Enquiries</div>
+        <div id="stat-active" class="mt-1 font-display text-2xl text-text-primary tabular-nums">0</div>
+      </div>
+      <div class="bg-dark-surface px-5 py-4">
+        <div class="text-[0.7rem] uppercase tracking-[0.12em] text-text-muted">Needs Reply (New)</div>
+        <div id="stat-new" class="mt-1 font-display text-2xl text-gold tabular-nums">0</div>
+      </div>
+      <div class="bg-dark-surface px-5 py-4">
+        <div class="text-[0.7rem] uppercase tracking-[0.12em] text-text-muted">Booked / In Progress</div>
+        <div id="stat-booked" class="mt-1 font-display text-2xl text-emerald-400 tabular-nums">0</div>
+      </div>
+      <div class="bg-dark-surface px-5 py-4">
+        <div class="text-[0.7rem] uppercase tracking-[0.12em] text-text-muted">Active Quoted Value</div>
+        <div id="stat-value" class="mt-1 font-display text-2xl text-text-primary tabular-nums">₹0</div>
+      </div>
+    </div>
+
+    <!-- Search & Filters -->
+    <div class="mt-6 flex flex-col sm:flex-row gap-3">
+      <div class="flex-1">
+        <label for="search-input" class="sr-only">Search client name or WhatsApp</label>
+        <input
+          type="search"
+          id="search-input"
+          placeholder="Search by client name, WhatsApp number, or location..."
+        />
+      </div>
+      <div class="sm:w-48">
+        <label for="filter-type" class="sr-only">Filter by shoot type</label>
+        <select id="filter-type">
+          <option value="">All Shoot Types</option>
+          <option value="couple">Couple</option>
+          <option value="family">Family</option>
+          <option value="individual">Individual</option>
+        </select>
+      </div>
+      <div class="sm:w-52">
+        <label for="filter-status" class="sr-only">Filter by progress</label>
+        <select id="filter-status">
+          <option value="">All Progress Stages</option>
+          <option value="new">New</option>
+          <option value="contacted">Contacted</option>
+          <option value="quote_sent">Quote Sent</option>
+          <option value="booked">Booked</option>
+          <option value="in_progress">Shoot In Progress</option>
+          <option value="editing">Editing</option>
+          <option value="completed">Completed</option>
+          <option value="delivered">Delivered</option>
+          <option value="cancelled">Cancelled</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Toast Feedback -->
+    <div
+      id="toast-banner"
+      class="hidden fixed bottom-5 right-5 z-50 border border-gold/50 bg-dark-card px-4 py-3 text-xs font-medium text-text-primary shadow-xl"
+      role="status"
+    ></div>
+
+    <!-- Desktop Table View -->
+    <div class="mt-6 hidden lg:block border border-dark-border bg-dark-surface overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="border-b border-dark-border text-[0.7rem] uppercase tracking-[0.12em] text-text-muted bg-dark-card">
+            <th class="py-3.5 px-4 font-semibold">Client</th>
+            <th class="py-3.5 px-4 font-semibold">Shoot Date &amp; Slot</th>
+            <th class="py-3.5 px-4 font-semibold">Type &amp; Scope</th>
+            <th class="py-3.5 px-4 font-semibold">Private Price</th>
+            <th class="py-3.5 px-4 font-semibold">Project Progress</th>
+            <th class="py-3.5 px-4 font-semibold text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="bookings-table-body" class="divide-y divide-dark-border text-sm"></tbody>
+      </table>
+    </div>
+
+    <!-- Mobile Card List View -->
+    <div id="bookings-mobile-list" class="mt-6 space-y-3 lg:hidden"></div>
+
+    <!-- Empty State -->
+    <div
+      id="empty-state"
+      class="hidden mt-8 border border-dark-border bg-dark-surface p-12 text-center"
+    >
+      <p class="font-display text-xl text-text-primary">No bookings match this view</p>
+      <p class="mt-2 text-sm text-text-secondary">
+        Try clearing your search or switching between Active and Past bookings.
+      </p>
+    </div>
+  </div>
+
+  <!-- Booking Detail Slide-Over Panel -->
+  <div
+    id="detail-backdrop"
+    class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex justify-end"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="detail-client-name"
+  >
+    <div class="w-full max-w-xl bg-dark-surface border-l border-dark-border h-full overflow-y-auto p-6 sm:p-8 flex flex-col justify-between">
+      <div>
+        <!-- Header -->
+        <div class="flex items-start justify-between gap-4 border-b border-dark-border pb-5">
+          <div>
+            <div class="flex items-center gap-2.5 text-xs text-text-muted tabular-nums">
+              <span id="detail-id">#0</span>
+              <span>&middot;</span>
+              <span id="detail-source">web</span>
+              <span>&middot;</span>
+              <span id="detail-created"></span>
+            </div>
+            <h2 id="detail-client-name" class="mt-1.5 font-display text-2xl sm:text-3xl text-text-primary">
+              Client Name
+            </h2>
+            <p id="detail-whatsapp-text" class="mt-1 text-sm text-gold tabular-nums"></p>
+          </div>
+          <button
+            type="button"
+            id="detail-close-btn"
+            class="border border-dark-border px-3 py-1.5 text-xs text-text-secondary hover:border-gold hover:text-gold cursor-pointer"
+            aria-label="Close booking details"
+          >
+            Close
+          </button>
+        </div>
+
+        <!-- Client Submission Details -->
+        <div class="mt-6 space-y-5">
+          <h3 class="text-xs font-semibold uppercase tracking-[0.14em] text-gold">
+            Enquiry Details
+          </h3>
+
+          <dl class="grid grid-cols-2 gap-4 border border-dark-border bg-dark-card p-4 text-sm">
+            <div>
+              <dt class="text-xs text-text-muted">Shoot Date</dt>
+              <dd id="detail-date" class="mt-0.5 text-text-primary font-medium tabular-nums"></dd>
+            </div>
+            <div>
+              <dt class="text-xs text-text-muted">Slot Duration</dt>
+              <dd id="detail-slot" class="mt-0.5 text-text-primary font-medium"></dd>
+            </div>
+            <div>
+              <dt class="text-xs text-text-muted">Slot Timing</dt>
+              <dd id="detail-timing" class="mt-0.5 text-text-primary font-medium"></dd>
+            </div>
+            <div>
+              <dt class="text-xs text-text-muted">Shoot Type</dt>
+              <dd id="detail-type" class="mt-0.5 text-text-primary font-medium"></dd>
+            </div>
+            <div class="col-span-2">
+              <dt class="text-xs text-text-muted">Service Scope</dt>
+              <dd id="detail-scope" class="mt-0.5 text-text-primary font-medium"></dd>
+            </div>
+            <div>
+              <dt class="text-xs text-text-muted">Preferred Location</dt>
+              <dd id="detail-location" class="mt-0.5 text-text-primary"></dd>
+            </div>
+            <div>
+              <dt class="text-xs text-text-muted">People / Stay</dt>
+              <dd id="detail-people-stay" class="mt-0.5 text-text-primary"></dd>
+            </div>
+          </dl>
+
+          <div class="border border-dark-border bg-dark-card p-4">
+            <div class="text-xs text-text-muted mb-1.5">Something We Should Know</div>
+            <p id="detail-notes" class="text-sm leading-relaxed text-text-secondary whitespace-pre-wrap"></p>
+          </div>
+        </div>
+
+        <!-- Admin-Only Pricing, Progress & Notes -->
+        <form id="detail-edit-form" class="mt-8 space-y-5 border-t border-dark-border pt-6">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-semibold uppercase tracking-[0.14em] text-gold">
+              Private Pricing &amp; Progress
+            </h3>
+            <span class="text-[0.6875rem] text-text-muted">
+              Only seen by you
+            </span>
+          </div>
+
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label for="edit-quoted-price" class="block text-xs uppercase tracking-[0.08em] text-text-secondary mb-1.5">
+                Quoted Price (₹)
+              </label>
+              <input
+                type="number"
+                id="edit-quoted-price"
+                min="0"
+                step="100"
+                placeholder="e.g. 6500"
+                class="tabular-nums"
+              />
+            </div>
+
+            <div>
+              <label for="edit-advance-paid" class="block text-xs uppercase tracking-[0.08em] text-text-secondary mb-1.5">
+                Advance Paid (₹)
+              </label>
+              <input
+                type="number"
+                id="edit-advance-paid"
+                min="0"
+                step="100"
+                placeholder="0"
+                class="tabular-nums"
+              />
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between px-4 py-2.5 bg-dark-card border border-dark-border text-xs">
+            <span class="text-text-muted">Remaining Balance</span>
+            <span id="detail-balance" class="font-semibold text-text-primary tabular-nums">₹0</span>
+          </div>
+
+          <div>
+            <label for="edit-status" class="block text-xs uppercase tracking-[0.08em] text-text-secondary mb-1.5">
+              Project Progress
+            </label>
+            <select id="edit-status">
+              <option value="new">New Enquiry</option>
+              <option value="contacted">Contacted</option>
+              <option value="quote_sent">Quote Sent</option>
+              <option value="booked">Booked</option>
+              <option value="in_progress">Shoot In Progress</option>
+              <option value="editing">Editing</option>
+              <option value="completed">Completed</option>
+              <option value="delivered">Delivered</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="edit-admin-notes" class="block text-xs uppercase tracking-[0.08em] text-text-secondary mb-1.5">
+              Private Studio Notes
+            </label>
+            <textarea
+              id="edit-admin-notes"
+              rows="3"
+              placeholder="Location plan, drone battery notes, package breakdown..."
+            ></textarea>
+          </div>
+
+          <button type="submit" id="detail-save-btn" class="btn-primary w-full">
+            Save Quote &amp; Progress
+          </button>
+        </form>
+
+        <!-- Direct WhatsApp Conversion CTA right below Price/Edit Form -->
+        <div class="mt-4 pt-4 border-t border-dark-border">
+          <a
+            id="detail-whatsapp-btn"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="flex items-center justify-center gap-2.5 w-full py-3.5 px-5 bg-[#25D366] text-dark font-semibold text-xs uppercase tracking-[0.08em] hover:bg-[#2be070] transition-colors"
+          >
+            <svg viewBox="0 0 24 24" class="h-4 w-4 fill-current" aria-hidden="true">
+              <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"></path>
+            </svg>
+            Open Client WhatsApp Chat
+          </a>
+          <p class="mt-2 text-center text-[0.7rem] text-text-muted">
+            Opens WhatsApp with a pre-filled greeting (your private quoted price is not sent automatically unless you include it).
+          </p>
+        </div>
+      </div>
+
+      <div class="mt-8 pt-4 border-t border-dark-border text-[0.7rem] text-text-muted flex justify-between tabular-nums">
+        <span>Last updated: <span id="detail-updated"></span></span>
+        <span>Uma Studio Console</span>
+      </div>
+    </div>
+  </div>
+</AdminLayout>
+
+<script type="application/json" id="initial-enquiries" set:html={enquiriesJson}></script>
+
+<script>
+  const PAST_STATUSES = new Set(["completed", "delivered", "cancelled"]);
+
+  const SLOT_LABELS = {
+    "1hr": "1 Hour",
+    "3hr_halfday": "3 Hours (Half Day)",
+    fullday: "Full Day",
+  };
+
+  const TIMING_LABELS = {
+    morning: "Morning (6–10 AM)",
+    day_shoot: "Day Shoot (10 AM–3 PM)",
+    evening: "Evening (3–7 PM)",
+  };
+
+  const TYPE_LABELS = {
+    couple: "Couple",
+    family: "Family",
+    individual: "Individual",
+  };
+
+  const SCOPE_LABELS = {
+    photography: "Photography",
+    videography: "Videography",
+    drone_shoot: "Drone Shoot",
+    photo_video: "Photo + Video",
+    photo_drone: "Photo + Drone",
+    video_drone: "Video + Drone",
+    photo_drone_video: "Photo + Drone + Video",
+  };
+
+  const STATUS_META = {
+    new: { label: "New Enquiry", badge: "bg-blue-500/15 text-blue-300 border-blue-500/30" },
+    contacted: { label: "Contacted", badge: "bg-yellow-500/15 text-yellow-300 border-yellow-500/30" },
+    quote_sent: { label: "Quote Sent", badge: "bg-orange-500/15 text-orange-300 border-orange-500/30" },
+    booked: { label: "Booked", badge: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30" },
+    in_progress: { label: "In Progress", badge: "bg-purple-500/15 text-purple-300 border-purple-500/30" },
+    editing: { label: "Editing", badge: "bg-indigo-500/15 text-indigo-300 border-indigo-500/30" },
+    completed: { label: "Completed", badge: "bg-teal-500/15 text-teal-300 border-teal-500/30" },
+    delivered: { label: "Delivered", badge: "bg-green-500/15 text-green-300 border-green-500/30" },
+    cancelled: { label: "Cancelled", badge: "bg-red-500/15 text-red-300 border-red-500/30" },
+  };
+
+  const STATUS_OPTIONS = [
+    "new",
+    "contacted",
+    "quote_sent",
+    "booked",
+    "in_progress",
+    "editing",
+    "completed",
+    "delivered",
+    "cancelled",
+  ];
+
+  let enquiries = [];
+  try {
+    const raw = document.getElementById("initial-enquiries")?.textContent || "[]";
+    enquiries = JSON.parse(raw);
+  } catch {
+    enquiries = [];
+  }
+
+  let currentView = "active"; // "active" | "past"
+  let selectedId = null;
+
+  const tableBody = document.getElementById("bookings-table-body");
+  const mobileList = document.getElementById("bookings-mobile-list");
+  const emptyState = document.getElementById("empty-state");
+  const tabActive = document.getElementById("tab-active");
+  const tabPast = document.getElementById("tab-past");
+  const searchInput = document.getElementById("search-input");
+  const filterType = document.getElementById("filter-type");
+  const filterStatus = document.getElementById("filter-status");
+  const refreshBtn = document.getElementById("refresh-btn");
+  const exportCsvBtn = document.getElementById("export-csv-btn");
+  const toastEl = document.getElementById("toast-banner");
+
+  // Detail modal elements
+  const backdrop = document.getElementById("detail-backdrop");
+  const detailCloseBtn = document.getElementById("detail-close-btn");
+  const detailEditForm = document.getElementById("detail-edit-form");
+  const editQuotedPrice = document.getElementById("edit-quoted-price");
+  const editAdvancePaid = document.getElementById("edit-advance-paid");
+  const editStatus = document.getElementById("edit-status");
+  const editAdminNotes = document.getElementById("edit-admin-notes");
+  const detailSaveBtn = document.getElementById("detail-save-btn");
+  const detailWhatsappBtn = document.getElementById("detail-whatsapp-btn");
+  const detailBalance = document.getElementById("detail-balance");
+
+  function showToast(msg) {
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.remove("hidden");
+    clearTimeout(window.__toastTimer);
+    window.__toastTimer = setTimeout(() => toastEl.classList.add("hidden"), 2800);
+  }
+
+  function escapeHtml(val) {
+    return String(val ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function formatInr(amount) {
+    if (amount === null || amount === undefined || amount === "") return "—";
+    const num = Number(amount);
+    if (Number.isNaN(num)) return "—";
+    return `₹${num.toLocaleString("en-IN")}`;
+  }
+
+  function formatDate(isoDate) {
+    if (!isoDate) return "Flexible";
+    const d = new Date(isoDate + "T00:00:00");
+    if (Number.isNaN(d.getTime())) return isoDate;
+    return d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+  }
+
+  function formatTimestamp(iso) {
+    if (!iso) return "";
+    const d = new Date(iso);
+    return d.toLocaleString("en-IN", {
+      day: "numeric",
+      month: "short",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  }
+
+  function buildWhatsappUrl(booking) {
+    const digits = String(booking.whatsapp || "").replace(/[^0-9]/g, "");
+    const scopeText = SCOPE_LABELS[booking.service_scope] || booking.service_scope;
+    const dateText = booking.shoot_date ? formatDate(booking.shoot_date) : "your preferred dates";
+    const msg = `Hi ${booking.name}, thank you for contacting Uma Studio Munnar! We received your enquiry for a ${TYPE_LABELS[booking.shoot_type] || booking.shoot_type} ${scopeText} shoot on ${dateText}. Let's plan the details!`;
+    return `https://wa.me/${digits}?text=${encodeURIComponent(msg)}`;
+  }
+
+  function updateStats() {
+    const active = enquiries.filter((e) => !PAST_STATUSES.has(e.status));
+    const past = enquiries.filter((e) => PAST_STATUSES.has(e.status));
+    const newCount = active.filter((e) => e.status === "new").length;
+    const bookedCount = active.filter((e) =>
+      ["booked", "in_progress", "editing"].includes(e.status)
+    ).length;
+    const activeValue = active.reduce(
+      (sum, e) => sum + (e.quoted_price ? Number(e.quoted_price) : 0),
+      0
+    );
+
+    document.getElementById("count-active").textContent = String(active.length);
+    document.getElementById("count-past").textContent = String(past.length);
+    document.getElementById("stat-active").textContent = String(active.length);
+    document.getElementById("stat-new").textContent = String(newCount);
+    document.getElementById("stat-booked").textContent = String(bookedCount);
+    document.getElementById("stat-value").textContent = `₹${activeValue.toLocaleString("en-IN")}`;
+  }
+
+  function getFilteredEnquiries() {
+    const q = (searchInput?.value || "").trim().toLowerCase();
+    const typeVal = filterType?.value || "";
+    const statusVal = filterStatus?.value || "";
+
+    return enquiries.filter((item) => {
+      const isPast = PAST_STATUSES.has(item.status);
+      if (currentView === "active" && isPast) return false;
+      if (currentView === "past" && !isPast) return false;
+
+      if (typeVal && item.shoot_type !== typeVal) return false;
+      if (statusVal && item.status !== statusVal) return false;
+
+      if (q) {
+        const haystack = `${item.name} ${item.whatsapp} ${item.location_preference || ""} ${item.notes || ""}`.toLowerCase();
+        if (!haystack.includes(q)) return false;
+      }
+
+      return true;
+    });
+  }
+
+  function buildStatusOptionsHtml(currentStatus) {
+    return STATUS_OPTIONS.map((st) => {
+      const label = STATUS_META[st]?.label || st;
+      return `<option value="${st}" ${st === currentStatus ? "selected" : ""}>${escapeHtml(label)}</option>`;
+    }).join("");
+  }
+
+  function render() {
+    updateStats();
+    const rows = getFilteredEnquiries();
+
+    if (rows.length === 0) {
+      if (tableBody) tableBody.innerHTML = "";
+      if (mobileList) mobileList.innerHTML = "";
+      emptyState?.classList.remove("hidden");
+      return;
+    }
+
+    emptyState?.classList.add("hidden");
+
+    if (tableBody) {
+      tableBody.innerHTML = rows
+        .map((item) => {
+          const meta = STATUS_META[item.status] || STATUS_META.new;
+          const waUrl = buildWhatsappUrl(item);
+          return `
+            <tr class="hover:bg-dark-hover/60 transition-colors cursor-pointer" data-row-id="${item.id}">
+              <td class="py-4 px-4 align-top">
+                <div class="font-medium text-text-primary">${escapeHtml(item.name)}</div>
+                <div class="text-xs text-text-muted tabular-nums mt-0.5">${escapeHtml(item.whatsapp)}</div>
+              </td>
+              <td class="py-4 px-4 align-top">
+                <div class="text-text-primary tabular-nums">${escapeHtml(formatDate(item.shoot_date))}</div>
+                <div class="text-xs text-text-muted mt-0.5">${escapeHtml(SLOT_LABELS[item.slot_duration] || item.slot_duration)} &middot; ${escapeHtml(TIMING_LABELS[item.slot_timing] || item.slot_timing)}</div>
+              </td>
+              <td class="py-4 px-4 align-top">
+                <div class="text-text-primary">${escapeHtml(TYPE_LABELS[item.shoot_type] || item.shoot_type)}</div>
+                <div class="text-xs text-gold mt-0.5">${escapeHtml(SCOPE_LABELS[item.service_scope] || item.service_scope)}</div>
+              </td>
+              <td class="py-4 px-4 align-top tabular-nums">
+                <div class="font-medium text-text-primary">${escapeHtml(formatInr(item.quoted_price))}</div>
+                ${item.advance_paid > 0 ? `<div class="text-xs text-emerald-400 mt-0.5">Adv: ${escapeHtml(formatInr(item.advance_paid))}</div>` : `<div class="text-xs text-text-muted mt-0.5">Click to quote</div>`}
+              </td>
+              <td class="py-4 px-4 align-top" data-stop-row-click="true">
+                <select
+                  class="inline-status-select !py-1.5 !px-2.5 !text-xs border ${meta.badge}"
+                  data-id="${item.id}"
+                  aria-label="Project progress for ${escapeHtml(item.name)}"
+                >
+                  ${buildStatusOptionsHtml(item.status)}
+                </select>
+              </td>
+              <td class="py-4 px-4 align-top text-right" data-stop-row-click="true">
+                <div class="inline-flex items-center gap-2">
+                  <button
+                    type="button"
+                    class="open-detail-btn border border-dark-border px-2.5 py-1.5 text-xs text-text-secondary hover:border-gold hover:text-gold cursor-pointer"
+                    data-id="${item.id}"
+                  >
+                    Details
+                  </button>
+                  <a
+                    href="${escapeHtml(waUrl)}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="bg-[#25D366]/15 border border-[#25D366]/40 px-2.5 py-1.5 text-xs font-medium text-[#25D366] hover:bg-[#25D366] hover:text-dark transition-colors"
+                  >
+                    WhatsApp
+                  </a>
+                </div>
+              </td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+
+    if (mobileList) {
+      mobileList.innerHTML = rows
+        .map((item) => {
+          const meta = STATUS_META[item.status] || STATUS_META.new;
+          const waUrl = buildWhatsappUrl(item);
+          return `
+            <article class="border border-dark-border bg-dark-surface p-4 space-y-3" data-row-id="${item.id}">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <h3 class="font-medium text-base text-text-primary">${escapeHtml(item.name)}</h3>
+                  <div class="text-xs text-text-muted tabular-nums">${escapeHtml(item.whatsapp)}</div>
+                </div>
+                <div class="text-right tabular-nums">
+                  <div class="text-sm font-semibold text-gold">${escapeHtml(formatInr(item.quoted_price))}</div>
+                  <div class="text-[0.6875rem] text-text-muted">${escapeHtml(formatDate(item.shoot_date))}</div>
+                </div>
+              </div>
+
+              <div class="text-xs text-text-secondary">
+                ${escapeHtml(TYPE_LABELS[item.shoot_type] || item.shoot_type)} &middot;
+                ${escapeHtml(SCOPE_LABELS[item.service_scope] || item.service_scope)} &middot;
+                ${escapeHtml(SLOT_LABELS[item.slot_duration] || item.slot_duration)}
+              </div>
+
+              <div class="flex items-center gap-2 pt-2 border-t border-dark-border" data-stop-row-click="true">
+                <select
+                  class="inline-status-select flex-1 !py-1.5 !px-2.5 !text-xs border ${meta.badge}"
+                  data-id="${item.id}"
+                >
+                  ${buildStatusOptionsHtml(item.status)}
+                </select>
+                <button
+                  type="button"
+                  class="open-detail-btn border border-dark-border px-3 py-1.5 text-xs text-text-secondary hover:border-gold hover:text-gold cursor-pointer"
+                  data-id="${item.id}"
+                >
+                  Open
+                </button>
+                <a
+                  href="${escapeHtml(waUrl)}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="bg-[#25D366] px-3 py-1.5 text-xs font-semibold text-dark"
+                >
+                  WA
+                </a>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+    }
+  }
+
+  function updateBalancePreview() {
+    const q = Number(editQuotedPrice?.value || 0);
+    const a = Number(editAdvancePaid?.value || 0);
+    const bal = Math.max(0, q - a);
+    if (detailBalance) {
+      detailBalance.textContent = q > 0 ? `₹${bal.toLocaleString("en-IN")}` : "—";
+    }
+  }
+
+  function openDetail(id) {
+    const booking = enquiries.find((e) => Number(e.id) === Number(id));
+    if (!booking) return;
+    selectedId = booking.id;
+
+    document.getElementById("detail-id").textContent = `#${booking.id}`;
+    document.getElementById("detail-source").textContent = booking.source || "web";
+    document.getElementById("detail-created").textContent = formatTimestamp(booking.created_at);
+    document.getElementById("detail-updated").textContent = formatTimestamp(booking.updated_at);
+    document.getElementById("detail-client-name").textContent = booking.name;
+    document.getElementById("detail-whatsapp-text").textContent = booking.whatsapp;
+
+    document.getElementById("detail-date").textContent = formatDate(booking.shoot_date);
+    document.getElementById("detail-slot").textContent = SLOT_LABELS[booking.slot_duration] || booking.slot_duration;
+    document.getElementById("detail-timing").textContent = TIMING_LABELS[booking.slot_timing] || booking.slot_timing;
+    document.getElementById("detail-type").textContent = TYPE_LABELS[booking.shoot_type] || booking.shoot_type;
+    document.getElementById("detail-scope").textContent = SCOPE_LABELS[booking.service_scope] || booking.service_scope;
+    document.getElementById("detail-location").textContent = booking.location_preference || "Not specified";
+
+    const peoplePart = booking.people_count ? `${booking.people_count} people` : "People count N/A";
+    const stayPart = booking.stay_location ? ` · ${booking.stay_location}` : "";
+    document.getElementById("detail-people-stay").textContent = `${peoplePart}${stayPart}`;
+    document.getElementById("detail-notes").textContent = booking.notes || "No additional notes provided.";
+
+    if (editQuotedPrice) editQuotedPrice.value = booking.quoted_price ?? "";
+    if (editAdvancePaid) editAdvancePaid.value = booking.advance_paid ?? 0;
+    if (editStatus) editStatus.value = booking.status;
+    if (editAdminNotes) editAdminNotes.value = booking.admin_notes || "";
+    updateBalancePreview();
+
+    if (detailWhatsappBtn) {
+      detailWhatsappBtn.setAttribute("href", buildWhatsappUrl(booking));
+    }
+
+    backdrop?.classList.remove("hidden");
+  }
+
+  function closeDetail() {
+    selectedId = null;
+    backdrop?.classList.add("hidden");
+  }
+
+  async function patchBooking(payload) {
+    const res = await fetch("/api/portal/enquiries", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (res.status === 401) {
+      window.location.reload();
+      return null;
+    }
+    const data = await res.json();
+    if (!res.ok || !data.success) {
+      showToast(data.error || "Failed to save update.");
+      return null;
+    }
+    const updated = data.enquiry;
+    enquiries = enquiries.map((item) =>
+      Number(item.id) === Number(updated.id) ? updated : item
+    );
+    render();
+    return updated;
+  }
+
+  // Click delegation for opening booking details or stopping click inside controls
+  function handleContainerClick(e) {
+    const target = e.target;
+    if (!(target instanceof HTMLElement)) return;
+
+    const openBtn = target.closest(".open-detail-btn");
+    if (openBtn) {
+      const id = openBtn.getAttribute("data-id");
+      if (id) openDetail(id);
+      return;
+    }
+
+    if (target.closest("[data-stop-row-click='true']")) return;
+
+    const row = target.closest("[data-row-id]");
+    if (row) {
+      const id = row.getAttribute("data-row-id");
+      if (id) openDetail(id);
+    }
+  }
+
+  tableBody?.addEventListener("click", handleContainerClick);
+  mobileList?.addEventListener("click", handleContainerClick);
+
+  // Inline progress status update from the Progress column
+  async function handleStatusSelectChange(e) {
+    const target = e.target;
+    if (!(target instanceof HTMLSelectElement)) return;
+    if (!target.classList.contains("inline-status-select")) return;
+    const id = Number(target.getAttribute("data-id"));
+    const status = target.value;
+    const updated = await patchBooking({ id, status });
+    if (updated) {
+      showToast(`Updated #${id} progress to ${STATUS_META[status]?.label || status}`);
+    }
+  }
+
+  tableBody?.addEventListener("change", handleStatusSelectChange);
+  mobileList?.addEventListener("change", handleStatusSelectChange);
+
+  // Detail modal interactions
+  editQuotedPrice?.addEventListener("input", updateBalancePreview);
+  editAdvancePaid?.addEventListener("input", updateBalancePreview);
+  detailCloseBtn?.addEventListener("click", closeDetail);
+  backdrop?.addEventListener("click", (e) => {
+    if (e.target === backdrop) closeDetail();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !backdrop?.classList.contains("hidden")) {
+      closeDetail();
+    }
+  });
+
+  detailEditForm?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!selectedId) return;
+
+    if (detailSaveBtn) {
+      detailSaveBtn.disabled = true;
+      detailSaveBtn.textContent = "Saving...";
+    }
+
+    try {
+      const updated = await patchBooking({
+        id: selectedId,
+        quoted_price: editQuotedPrice?.value === "" ? null : Number(editQuotedPrice?.value),
+        advance_paid: editAdvancePaid?.value === "" ? 0 : Number(editAdvancePaid?.value),
+        status: editStatus?.value,
+        admin_notes: editAdminNotes?.value || "",
+      });
+
+      if (updated) {
+        document.getElementById("detail-updated").textContent = formatTimestamp(updated.updated_at);
+        showToast(`Saved quote & progress for ${updated.name}`);
+      }
+    } finally {
+      if (detailSaveBtn) {
+        detailSaveBtn.disabled = false;
+        detailSaveBtn.textContent = "Save Quote & Progress";
+      }
+    }
+  });
+
+  // Tabs
+  function setView(view) {
+    currentView = view;
+    if (view === "active") {
+      tabActive?.classList.add("bg-gold", "text-dark");
+      tabActive?.classList.remove("text-text-secondary");
+      tabActive?.setAttribute("aria-selected", "true");
+      tabPast?.classList.remove("bg-gold", "text-dark");
+      tabPast?.classList.add("text-text-secondary");
+      tabPast?.setAttribute("aria-selected", "false");
+    } else {
+      tabPast?.classList.add("bg-gold", "text-dark");
+      tabPast?.classList.remove("text-text-secondary");
+      tabPast?.setAttribute("aria-selected", "true");
+      tabActive?.classList.remove("bg-gold", "text-dark");
+      tabActive?.classList.add("text-text-secondary");
+      tabActive?.setAttribute("aria-selected", "false");
+    }
+    render();
+  }
+
+  tabActive?.addEventListener("click", () => setView("active"));
+  tabPast?.addEventListener("click", () => setView("past"));
+  searchInput?.addEventListener("input", render);
+  filterType?.addEventListener("change", render);
+  filterStatus?.addEventListener("change", render);
+
+  refreshBtn?.addEventListener("click", async () => {
+    refreshBtn.textContent = "Syncing...";
+    try {
+      const res = await fetch("/api/portal/enquiries");
+      if (res.status === 401) {
+        window.location.reload();
+        return;
+      }
+      const data = await res.json();
+      if (data.success) {
+        enquiries = data.enquiries;
+        render();
+        showToast("Synced latest bookings");
+      }
+    } finally {
+      refreshBtn.textContent = "Refresh";
+    }
+  });
+
+  exportCsvBtn?.addEventListener("click", () => {
+    const headers = [
+      "ID",
+      "Name",
+      "WhatsApp",
+      "Shoot Date",
+      "Slot",
+      "Timing",
+      "Shoot Type",
+      "Service Scope",
+      "Location",
+      "People",
+      "Stay",
+      "Status",
+      "Quoted Price",
+      "Advance Paid",
+      "Client Notes",
+      "Admin Notes",
+      "Created At",
+    ];
+    const csvRows = [
+      headers.join(","),
+      ...enquiries.map((r) =>
+        [
+          r.id,
+          r.name,
+          r.whatsapp,
+          r.shoot_date || "Flexible",
+          r.slot_duration,
+          r.slot_timing,
+          r.shoot_type,
+          r.service_scope,
+          r.location_preference || "",
+          r.people_count ?? "",
+          r.stay_location || "",
+          r.status,
+          r.quoted_price ?? "",
+          r.advance_paid ?? 0,
+          r.notes || "",
+          r.admin_notes || "",
+          r.created_at,
+        ]
+          .map((v) => `"${String(v).replace(/"/g, '""')}"`)
+          .join(",")
+      ),
+    ];
+    const blob = new Blob([csvRows.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `uma-studio-bookings-${new Date().toISOString().split("T")[0]}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  });
+
+  render();
+</script>

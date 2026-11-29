@@ -1,0 +1,26 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+---
+
+<Layout title="Page Not Found — Uma Studio Munnar">
+  <Header />
+  <main class="min-h-[75vh] flex items-center justify-center px-6 pt-28 pb-20">
+    <div class="text-center max-w-md">
+      <h1 class="font-display text-5xl text-gold tabular-nums">404</h1>
+      <p class="mt-4 font-display text-2xl text-text-primary">
+        Page Not Found
+      </p>
+      <p class="mt-3 text-sm text-text-secondary">
+        The page you&rsquo;re looking for doesn&rsquo;t exist or isn&rsquo;t
+        available.
+      </p>
+      <div class="mt-8 flex justify-center gap-4">
+        <a href="/" class="btn-primary">Back Home</a>
+        <a href="/enquire" class="btn-secondary">Enquire Now</a>
+      </div>
+    </div>
+  </main>
+  <Footer />
+</Layout>

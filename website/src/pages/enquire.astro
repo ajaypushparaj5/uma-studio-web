@@ -1,0 +1,531 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import { contact } from "../contact.js";
+
+const todayIso = new Date().toISOString().split("T")[0];
+const whatsappNumber = contact.whatsapp.number;
+---
+
+<Layout
+  title="Enquire Now — Uma Studio Munnar"
+  description="Book your Munnar photography, videography, or drone shoot. Share your preferred slot, shoot type, and timing in under 60 seconds."
+>
+  <Header />
+
+  <main class="pt-28 pb-24 px-6 md:px-12 min-h-screen">
+    <div class="container mx-auto max-w-3xl">
+      <div class="mb-10 border-b border-dark-border pb-8">
+        <h1 class="font-display text-3xl sm:text-4xl md:text-5xl font-normal text-text-primary">
+          Plan Your Munnar Shoot
+        </h1>
+        <p class="mt-4 text-base text-text-secondary max-w-xl">
+          Share your preferred date, slot, and coverage below. We&rsquo;ll
+          check light and location availability and message you directly on
+          WhatsApp.
+        </p>
+      </div>
+
+      <!-- Error Banner -->
+      <div
+        id="form-error"
+        role="alert"
+        class="hidden mb-6 border border-red-500/40 bg-red-950/30 px-5 py-4 text-sm text-red-200"
+      ></div>
+
+      <!-- Success State -->
+      <section
+        id="enquiry-success"
+        class="hidden border border-gold/40 bg-dark-card p-8 md:p-10"
+        aria-live="polite"
+      >
+        <div class="flex items-center gap-3 text-gold">
+          <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+          <span class="text-xs font-semibold uppercase tracking-[0.14em]">Enquiry Received</span>
+        </div>
+        <h2 class="mt-4 font-display text-3xl text-text-primary">
+          Thank you &mdash; we&rsquo;ll WhatsApp you shortly.
+        </h2>
+        <p class="mt-3 text-sm leading-relaxed text-text-secondary">
+          Your shoot details are saved. Want to share reference photos or
+          start chatting right away? Open WhatsApp below with your shoot
+          summary pre-filled.
+        </p>
+        <div class="mt-8 flex flex-wrap gap-4">
+          <a
+            id="success-wa-btn"
+            href={contact.whatsapp.link}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-primary bg-[#25D366] border-[#25D366] text-dark hover:bg-[#2be070]"
+          >
+            Chat on WhatsApp Now
+          </a>
+          <button
+            type="button"
+            id="new-enquiry-btn"
+            class="btn-secondary"
+          >
+            Submit Another Enquiry
+          </button>
+        </div>
+      </section>
+
+      <!-- Enquiry Form -->
+      <form id="enquiry-form" class="space-y-8" novalidate>
+        <!-- Contact Details -->
+        <fieldset class="space-y-5">
+          <legend class="font-display text-xl text-text-primary mb-2">
+            Your Contact Details
+          </legend>
+
+          <div class="grid gap-5 sm:grid-cols-2">
+            <div>
+              <label for="name" class="block text-xs font-medium uppercase tracking-[0.08em] text-text-secondary mb-2">
+                Full Name <span class="text-gold">*</span>
+              </label>
+              <input
+                type="text"
+                id="name"
+                name="name"
+                required
+                minlength="2"
+                maxlength="120"
+                autocomplete="name"
+                placeholder="e.g. Arjun Nair"
+              />
+            </div>
+
+            <div>
+              <label for="whatsapp" class="block text-xs font-medium uppercase tracking-[0.08em] text-text-secondary mb-2">
+                WhatsApp Number <span class="text-gold">*</span>
+              </label>
+              <div class="flex">
+                <span class="inline-flex items-center border border-r-0 border-dark-border bg-dark-card px-3 text-sm text-text-secondary tabular-nums">
+                  +91
+                </span>
+                <input
+                  type="tel"
+                  id="whatsapp"
+                  name="whatsapp"
+                  required
+                  autocomplete="tel"
+                  inputmode="tel"
+                  placeholder="98765 43210"
+                  class="flex-1"
+                />
+              </div>
+              <p class="mt-1.5 text-xs text-text-muted">
+                International numbers? Include your country code (e.g. +971...).
+              </p>
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- Shoot Schedule -->
+        <fieldset class="space-y-6 border-t border-dark-border pt-8">
+          <legend class="font-display text-xl text-text-primary mb-2">
+            Date &amp; Session Slot
+          </legend>
+
+          <div class="grid gap-5 sm:grid-cols-2 sm:items-end">
+            <div>
+              <label for="shoot_date" class="block text-xs font-medium uppercase tracking-[0.08em] text-text-secondary mb-2">
+                Preferred Shoot Date <span class="text-gold">*</span>
+              </label>
+              <input
+                type="date"
+                id="shoot_date"
+                name="shoot_date"
+                min={todayIso}
+                class="tabular-nums"
+              />
+            </div>
+
+            <label class="flex items-center gap-3 cursor-pointer py-3 px-4 border border-dark-border bg-dark-surface hover:border-gold/60 transition-colors">
+              <input
+                type="checkbox"
+                id="date_flexible"
+                name="date_flexible"
+                class="h-4 w-4 accent-[#c9a660]"
+              />
+              <span class="text-sm text-text-secondary">
+                Not sure yet / dates are flexible
+              </span>
+            </label>
+          </div>
+
+          <!-- Select Slot Duration -->
+          <div>
+            <span class="block text-xs font-medium uppercase tracking-[0.08em] text-text-secondary mb-3">
+              Select Slot <span class="text-gold">*</span>
+            </span>
+            <div class="grid gap-3 sm:grid-cols-3">
+              <label class="cursor-pointer">
+                <input type="radio" name="slot_duration" value="1hr" class="peer sr-only" required />
+                <div class="border border-dark-border bg-dark-surface p-4 transition-colors peer-checked:border-gold peer-checked:bg-dark-card">
+                  <div class="text-sm font-medium text-text-primary">1 Hour</div>
+                  <div class="mt-1 text-xs text-text-muted">Single-spot session</div>
+                </div>
+              </label>
+
+              <label class="cursor-pointer">
+                <input type="radio" name="slot_duration" value="3hr_halfday" class="peer sr-only" checked />
+                <div class="border border-dark-border bg-dark-surface p-4 transition-colors peer-checked:border-gold peer-checked:bg-dark-card">
+                  <div class="text-sm font-medium text-text-primary">3 Hours (Half Day)</div>
+                  <div class="mt-1 text-xs text-text-muted">2&ndash;3 scenic spots</div>
+                </div>
+              </label>
+
+              <label class="cursor-pointer">
+                <input type="radio" name="slot_duration" value="fullday" class="peer sr-only" />
+                <div class="border border-dark-border bg-dark-surface p-4 transition-colors peer-checked:border-gold peer-checked:bg-dark-card">
+                  <div class="text-sm font-medium text-text-primary">Full Day</div>
+                  <div class="mt-1 text-xs text-text-muted">Sunrise to sunset route</div>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Slot Timing -->
+          <div>
+            <span class="block text-xs font-medium uppercase tracking-[0.08em] text-text-secondary mb-3">
+              Slot Timing <span class="text-gold">*</span>
+            </span>
+            <div class="grid gap-3 sm:grid-cols-3">
+              <label class="cursor-pointer">
+                <input type="radio" name="slot_timing" value="morning" class="peer sr-only" checked required />
+                <div class="border border-dark-border bg-dark-surface p-4 transition-colors peer-checked:border-gold peer-checked:bg-dark-card">
+                  <div class="text-sm font-medium text-text-primary">Morning</div>
+                  <div class="mt-1 text-xs text-text-muted tabular-nums">6:00 AM &ndash; 10:00 AM</div>
+                </div>
+              </label>
+
+              <label class="cursor-pointer">
+                <input type="radio" name="slot_timing" value="day_shoot" class="peer sr-only" />
+                <div class="border border-dark-border bg-dark-surface p-4 transition-colors peer-checked:border-gold peer-checked:bg-dark-card">
+                  <div class="text-sm font-medium text-text-primary">Day Shoot</div>
+                  <div class="mt-1 text-xs text-text-muted tabular-nums">10:00 AM &ndash; 3:00 PM</div>
+                </div>
+              </label>
+
+              <label class="cursor-pointer">
+                <input type="radio" name="slot_timing" value="evening" class="peer sr-only" />
+                <div class="border border-dark-border bg-dark-surface p-4 transition-colors peer-checked:border-gold peer-checked:bg-dark-card">
+                  <div class="text-sm font-medium text-text-primary">Evening</div>
+                  <div class="mt-1 text-xs text-text-muted tabular-nums">3:00 PM &ndash; 7:00 PM</div>
+                </div>
+              </label>
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- Shoot Type & Service Scope -->
+        <fieldset class="space-y-6 border-t border-dark-border pt-8">
+          <legend class="font-display text-xl text-text-primary mb-2">
+            Shoot Type &amp; Coverage
+          </legend>
+
+          <div class="grid gap-5 sm:grid-cols-2">
+            <div>
+              <label for="shoot_type" class="block text-xs font-medium uppercase tracking-[0.08em] text-text-secondary mb-2">
+                Shoot Type <span class="text-gold">*</span>
+              </label>
+              <select id="shoot_type" name="shoot_type" required>
+                <option value="couple">Couple</option>
+                <option value="family">Family</option>
+                <option value="individual">Individual</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="service_scope" class="block text-xs font-medium uppercase tracking-[0.08em] text-text-secondary mb-2">
+                Service Scope <span class="text-gold">*</span>
+              </label>
+              <select id="service_scope" name="service_scope" required>
+                <option value="photography">Photography</option>
+                <option value="videography">Videography</option>
+                <option value="drone_shoot">Drone Shoot</option>
+                <option value="photo_video">Photo + Video</option>
+                <option value="photo_drone">Photo + Drone</option>
+                <option value="video_drone">Video + Drone</option>
+                <option value="photo_drone_video" selected>Photo + Drone + Video</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Other Necessary Details -->
+          <div class="grid gap-5 sm:grid-cols-3">
+            <div>
+              <label for="location_preference" class="block text-xs font-medium uppercase tracking-[0.08em] text-text-secondary mb-2">
+                Preferred Location
+              </label>
+              <select id="location_preference" name="location_preference">
+                <option value="Suggest for me">Suggest best spot for me</option>
+                <option value="Kolukkumalai">Kolukkumalai</option>
+                <option value="Gap Road">Gap Road</option>
+                <option value="Mattupetty Dam">Mattupetty Dam</option>
+                <option value="Echo Point">Echo Point</option>
+                <option value="Vattavada">Vattavada</option>
+                <option value="Chinnakanal">Chinnakanal</option>
+                <option value="Suriyanelli">Suriyanelli</option>
+                <option value="My Resort / Other">My Resort / Other</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="people_count" class="block text-xs font-medium uppercase tracking-[0.08em] text-text-secondary mb-2">
+                Number of People
+              </label>
+              <input
+                type="number"
+                id="people_count"
+                name="people_count"
+                min="1"
+                max="100"
+                placeholder="e.g. 2"
+                class="tabular-nums"
+              />
+            </div>
+
+            <div>
+              <label for="stay_location" class="block text-xs font-medium uppercase tracking-[0.08em] text-text-secondary mb-2">
+                Hotel / Stay in Munnar
+              </label>
+              <input
+                type="text"
+                id="stay_location"
+                name="stay_location"
+                maxlength="140"
+                placeholder="Optional (helps plan pickup)"
+              />
+            </div>
+          </div>
+
+          <!-- Something We Should Know (200-word limit) -->
+          <div>
+            <div class="flex items-baseline justify-between mb-2">
+              <label for="notes" class="block text-xs font-medium uppercase tracking-[0.08em] text-text-secondary">
+                Something We Should Know
+              </label>
+              <span id="word-counter" class="text-xs text-text-muted tabular-nums">
+                0 / 200 words
+              </span>
+            </div>
+            <textarea
+              id="notes"
+              name="notes"
+              rows="4"
+              placeholder="Occasion (anniversary, proposal, family trip), outfit plans, specific drone shots, or timing notes..."
+            ></textarea>
+            <p id="word-warning" class="hidden mt-1.5 text-xs text-gold">
+              Word limit of 200 words reached.
+            </p>
+          </div>
+        </fieldset>
+
+        <!-- Consent & Submit -->
+        <div class="border-t border-dark-border pt-6 space-y-6">
+          <label class="flex items-start gap-3 cursor-pointer">
+            <input
+              type="checkbox"
+              id="consent_given"
+              name="consent_given"
+              required
+              class="mt-1 h-4 w-4 shrink-0 accent-[#c9a660]"
+            />
+            <span class="text-xs leading-relaxed text-text-secondary">
+              I agree to share my contact and shoot details with Uma Studio Munnar
+              so they can check availability and send a quote on WhatsApp.
+            </span>
+          </label>
+
+          <button type="submit" id="submit-btn" class="btn-primary w-full sm:w-auto">
+            Send Shoot Enquiry
+          </button>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <Footer />
+</Layout>
+
+<script define:vars={{ whatsappNumber }}>
+  const form = document.getElementById("enquiry-form");
+  const errorBox = document.getElementById("form-error");
+  const successBox = document.getElementById("enquiry-success");
+  const submitBtn = document.getElementById("submit-btn");
+  const dateInput = document.getElementById("shoot_date");
+  const flexibleCheck = document.getElementById("date_flexible");
+  const notesInput = document.getElementById("notes");
+  const wordCounter = document.getElementById("word-counter");
+  const wordWarning = document.getElementById("word-warning");
+  const successWaBtn = document.getElementById("success-wa-btn");
+  const newEnquiryBtn = document.getElementById("new-enquiry-btn");
+
+  const MAX_WORDS = 200;
+
+  function getWords(text) {
+    const trimmed = text.trim();
+    if (!trimmed) return [];
+    return trimmed.split(/\s+/);
+  }
+
+  function enforceWordLimit() {
+    if (!notesInput) return;
+    const words = getWords(notesInput.value);
+    if (words.length > MAX_WORDS) {
+      notesInput.value = words.slice(0, MAX_WORDS).join(" ") + " ";
+      wordWarning?.classList.remove("hidden");
+    } else {
+      wordWarning?.classList.add("hidden");
+    }
+    const finalCount = Math.min(words.length, MAX_WORDS);
+    if (wordCounter) {
+      wordCounter.textContent = `${finalCount} / ${MAX_WORDS} words`;
+      wordCounter.classList.toggle("text-gold", finalCount >= 180);
+      wordCounter.classList.toggle("text-text-muted", finalCount < 180);
+    }
+  }
+
+  notesInput?.addEventListener("input", enforceWordLimit);
+
+  flexibleCheck?.addEventListener("change", () => {
+    if (!dateInput) return;
+    dateInput.disabled = flexibleCheck.checked;
+    if (flexibleCheck.checked) {
+      dateInput.value = "";
+      dateInput.classList.add("opacity-40");
+    } else {
+      dateInput.classList.remove("opacity-40");
+    }
+  });
+
+  function showError(msg) {
+    if (!errorBox) return;
+    errorBox.textContent = msg;
+    errorBox.classList.remove("hidden");
+    errorBox.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  function clearError() {
+    errorBox?.classList.add("hidden");
+  }
+
+  newEnquiryBtn?.addEventListener("click", () => {
+    form?.reset();
+    if (dateInput) {
+      dateInput.disabled = false;
+      dateInput.classList.remove("opacity-40");
+    }
+    enforceWordLimit();
+    successBox?.classList.add("hidden");
+    form?.classList.remove("hidden");
+  });
+
+  form?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    clearError();
+
+    const fd = new FormData(form);
+    const name = String(fd.get("name") || "").trim();
+    const rawWa = String(fd.get("whatsapp") || "").trim();
+    const dateFlexible = flexibleCheck?.checked || false;
+    const shootDate = String(fd.get("shoot_date") || "").trim();
+    const slotDuration = String(fd.get("slot_duration") || "");
+    const slotTiming = String(fd.get("slot_timing") || "");
+    const shootType = String(fd.get("shoot_type") || "");
+    const serviceScope = String(fd.get("service_scope") || "");
+    const locationPreference = String(fd.get("location_preference") || "");
+    const peopleCount = String(fd.get("people_count") || "").trim();
+    const stayLocation = String(fd.get("stay_location") || "").trim();
+    const notes = String(fd.get("notes") || "").trim();
+    const consentGiven = document.getElementById("consent_given")?.checked || false;
+
+    if (name.length < 2) {
+      showError("Please enter your full name.");
+      return;
+    }
+
+    const digitsOnly = rawWa.replace(/[^0-9+]/g, "");
+    if (digitsOnly.length < 10) {
+      showError("Please enter a valid 10-digit WhatsApp number.");
+      return;
+    }
+
+    if (!dateFlexible && !shootDate) {
+      showError("Please choose a preferred shoot date or mark 'Not sure yet'.");
+      return;
+    }
+
+    if (getWords(notes).length > MAX_WORDS) {
+      showError("Please keep 'Something we should know' under 200 words.");
+      return;
+    }
+
+    if (!consentGiven) {
+      showError("Please tick the consent box before submitting.");
+      return;
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const src = params.get("src") || "web";
+
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Submitting Enquiry...";
+    }
+
+    try {
+      const res = await fetch("/api/enquiry", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name,
+          whatsapp: rawWa,
+          shoot_date: shootDate || null,
+          date_flexible: dateFlexible,
+          slot_duration: slotDuration,
+          slot_timing: slotTiming,
+          shoot_type: shootType,
+          service_scope: serviceScope,
+          location_preference: locationPreference,
+          people_count: peopleCount ? Number(peopleCount) : null,
+          stay_location: stayLocation || null,
+          notes,
+          source: src,
+          consent_given: consentGiven,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        showError(data.error || "Something went wrong. Please try again.");
+        return;
+      }
+
+      const prefillMsg = `Hi Uma Studio! I just submitted an enquiry.\nName: ${name}\nShoot: ${shootType} (${serviceScope})\nDate: ${dateFlexible ? "Flexible" : shootDate}`;
+      if (successWaBtn) {
+        successWaBtn.setAttribute(
+          "href",
+          `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(prefillMsg)}`
+        );
+      }
+
+      form.classList.add("hidden");
+      successBox?.classList.remove("hidden");
+      successBox?.scrollIntoView({ behavior: "smooth", block: "start" });
+    } catch {
+      showError("Network error while sending enquiry. Please check your connection and try again.");
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Send Shoot Enquiry";
+      }
+    }
+  });
+</script>

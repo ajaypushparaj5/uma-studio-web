@@ -1,0 +1,147 @@
+---
+import AdminLayout from "../../layouts/AdminLayout.astro";
+import {
+  getPortalSlug,
+  isSupabaseConfigured,
+  verifyAdminSession,
+} from "../../lib/supabaseServer";
+
+const portalSlug = getPortalSlug();
+if (Astro.params.portalSlug !== portalSlug) {
+  return new Response("Not Found", { status: 404 });
+}
+
+const session = await verifyAdminSession(Astro.cookies);
+if (session.authenticated) {
+  return Astro.redirect(`/${portalSlug}`);
+}
+
+const supabaseReady = isSupabaseConfigured();
+---
+
+<AdminLayout title="Studio Login — Uma Studio Munnar" showHeader={false}>
+  <div class="min-h-screen flex items-center justify-center px-6 py-12">
+    <div class="w-full max-w-md border border-dark-border bg-dark-card p-8 md:p-10">
+      <div class="mb-8">
+        <h1 class="font-display text-3xl text-text-primary">
+          Uma Studio Console
+        </h1>
+        <p class="mt-2 text-sm text-text-secondary">
+          Sign in with your authorized studio credentials to manage shoot
+          enquiries, pricing, and project progress.
+        </p>
+      </div>
+
+      {!supabaseReady && (
+        <div class="mb-6 border border-gold/40 bg-dark-surface p-4 text-xs leading-relaxed text-text-secondary">
+          <strong class="text-gold block mb-1">Setup Needed</strong>
+          Update <code class="text-text-primary">PUBLIC_SUPABASE_URL</code> and{" "}
+          <code class="text-text-primary">PUBLIC_SUPABASE_PUBLISHABLE_KEY</code> in{" "}
+          <code class="text-text-primary">website/.env</code>, then restart the
+          server.
+        </div>
+      )}
+
+      <div
+        id="login-error"
+        role="alert"
+        class="hidden mb-5 border border-red-500/40 bg-red-950/30 px-4 py-3 text-xs text-red-200"
+      ></div>
+
+      <form id="login-form" class="space-y-5">
+        <div>
+          <label
+            for="email"
+            class="block text-xs font-medium uppercase tracking-[0.08em] text-text-secondary mb-2"
+          >
+            Admin Email
+          </label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            required
+            autocomplete="email"
+            placeholder="you@umastudiosmunnar.com"
+          />
+        </div>
+
+        <div>
+          <label
+            for="password"
+            class="block text-xs font-medium uppercase tracking-[0.08em] text-text-secondary mb-2"
+          >
+            Password
+          </label>
+          <input
+            type="password"
+            id="password"
+            name="password"
+            required
+            autocomplete="current-password"
+            placeholder="••••••••••••"
+          />
+        </div>
+
+        <button type="submit" id="login-btn" class="btn-primary w-full mt-2">
+          Sign In
+        </button>
+      </form>
+
+      <div class="mt-8 border-t border-dark-border pt-5 text-center">
+        <a href="/" class="text-xs text-text-muted hover:text-gold">
+          &larr; Return to Uma Studio website
+        </a>
+      </div>
+    </div>
+  </div>
+</AdminLayout>
+
+<script define:vars={{ portalSlug }}>
+  const form = document.getElementById("login-form");
+  const errorEl = document.getElementById("login-error");
+  const btn = document.getElementById("login-btn");
+
+  form?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    errorEl?.classList.add("hidden");
+
+    const fd = new FormData(form);
+    const email = String(fd.get("email") || "").trim();
+    const password = String(fd.get("password") || "");
+
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = "Verifying...";
+    }
+
+    try {
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        if (errorEl) {
+          errorEl.textContent = data.error || "Sign in failed.";
+          errorEl.classList.remove("hidden");
+        }
+        return;
+      }
+
+      window.location.href = `/${portalSlug}`;
+    } catch {
+      if (errorEl) {
+        errorEl.textContent = "Network error. Please try again.";
+        errorEl.classList.remove("hidden");
+      }
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = "Sign In";
+      }
+    }
+  });
+</script>
